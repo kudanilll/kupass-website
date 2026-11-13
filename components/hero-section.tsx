@@ -32,13 +32,13 @@ export function HeroSection() {
       aria-label="Kupass hero"
       className="relative flex h-dvh min-h-150 w-full flex-col items-center justify-between overflow-hidden bg-white px-4 pt-[clamp(1.25rem,3.5dvh,2.75rem)] pb-[clamp(1.25rem,3.5dvh,2.5rem)] sm:px-6"
     >
-      {/* Bottom security-green & electric-lime luminous dome (#008c45 + #afec2c + #dffbc0) */}
+      {/* Security-green backdrop with a softened lime transition. */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(125% 60% at 50% 106%, #004d25 0%, #006b34 11%, #008c45 23%, #26a73e 34%, #5dc736 44%, #8ce030 53%, #afec2c 61%, #cbf57a 70%, #dffbc0 79%, rgba(223, 251, 192, 0.45) 87%, rgba(255, 255, 255, 0) 96%)",
+            "radial-gradient(125% 60% at 50% 106%, #004d25 0%, #006b34 11%, #008c45 23%, #26a73e 34%, #60bb46 44%, #8bc94c 53%, #acd76a 61%, #c7e69a 70%, #dffbc0 79%, rgba(223, 251, 192, 0.45) 87%, rgba(255, 255, 255, 0) 96%)",
         }}
       />
       <div

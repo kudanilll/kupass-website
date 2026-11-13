@@ -14,15 +14,11 @@ function createRoundedRectShape(
   const y = -height / 2;
   const r = Math.min(radius, width / 2, height / 2);
 
-  shape.moveTo(x + r, y);
-  shape.lineTo(x + width - r, y);
-  shape.quadraticCurveTo(x + width, y, x + width, y + r);
-  shape.lineTo(x + width, y + height - r);
-  shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-  shape.lineTo(x + r, y + height);
-  shape.quadraticCurveTo(x, y + height, x, y + height - r);
-  shape.lineTo(x, y + r);
-  shape.quadraticCurveTo(x, y, x + r, y);
+  shape.absarc(x + width - r, y + r, r, -Math.PI / 2, 0);
+  shape.absarc(x + width - r, y + height - r, r, 0, Math.PI / 2);
+  shape.absarc(x + r, y + height - r, r, Math.PI / 2, Math.PI);
+  shape.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  shape.closePath();
 
   return shape;
 }
@@ -50,27 +46,31 @@ function createBackGlassTexture(): THREE.CanvasTexture {
   canvas.height = 2240;
   const ctx = canvas.getContext("2d")!;
 
-  // Porcelain-sage frosted matte back
+  // Frosted sage glass, matching the reference's pale green finish.
   const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  grad.addColorStop(0, "#f4f8f6");
-  grad.addColorStop(0.55, "#e8efec");
-  grad.addColorStop(1, "#dde7e2");
+  grad.addColorStop(0, "#ddebc5");
+  grad.addColorStop(0.55, "#c2d6a6");
+  grad.addColorStop(1, "#adc393");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Subtle centered G-inspired security ring emblem
+  // A single-tone metallic G rather than an emissive mark.
   const cx = canvas.width / 2;
   const cy = canvas.height * 0.53;
   ctx.save();
-  ctx.strokeStyle = "rgba(15, 45, 34, 0.16)";
-  ctx.lineWidth = 22;
+  const emblem = ctx.createLinearGradient(cx - 80, cy - 80, cx + 80, cy + 80);
+  emblem.addColorStop(0, "#f4f6df");
+  emblem.addColorStop(0.5, "#e2e7cd");
+  emblem.addColorStop(1, "#7e8972");
+  ctx.strokeStyle = emblem;
+  ctx.lineWidth = 28;
   ctx.lineCap = "butt";
   ctx.beginPath();
-  ctx.arc(cx, cy, 86, -0.35, Math.PI * 1.72);
+  ctx.arc(cx, cy, 82, 0, Math.PI * 1.78);
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(15, 45, 34, 0.16)";
-  ctx.fillRect(cx - 2, cy - 11, 96, 22);
+  ctx.fillStyle = emblem;
+  ctx.fillRect(cx, cy - 10, 95, 28);
   ctx.restore();
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -112,7 +112,9 @@ export default function PixelPhoneCanvas() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.9;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.VSMShadowMap;
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
@@ -125,23 +127,37 @@ export default function PixelPhoneCanvas() {
     const roomEnv = track(new RoomEnvironment());
     const envRT = track(pmrem.fromScene(roomEnv, 0.04));
     scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.55;
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
     camera.position.set(0, 0, 10.5);
 
-    // Studio Lighting + bottom security-green aura bounce
-    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    // Soft studio fill keeps the metal readable without washing out the sage.
+    const ambient = new THREE.HemisphereLight(0xfffcf2, 0x5b705b, 0.65);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-    keyLight.position.set(4.5, 6.5, 6.0);
+    const keyLight = new THREE.DirectionalLight(0xfff9ed, 1.65);
+    keyLight.position.set(-1.5, 6.5, 6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(512, 512);
+    keyLight.shadow.camera.left = -4;
+    keyLight.shadow.camera.right = 4;
+    keyLight.shadow.camera.top = 5;
+    keyLight.shadow.camera.bottom = -5;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 20;
+    keyLight.shadow.normalBias = 0.006;
+    keyLight.shadow.bias = -0.0002;
+    keyLight.shadow.radius = 8;
+    keyLight.shadow.blurSamples = 12;
+    track(keyLight.shadow);
     scene.add(keyLight);
 
-    const rimTop = new THREE.DirectionalLight(0xdffbc0, 1.45);
+    const rimTop = new THREE.DirectionalLight(0xedf4e6, 0.7);
     rimTop.position.set(-4.5, 4.0, -5.0);
     scene.add(rimTop);
 
-    const greenBounce = new THREE.PointLight(0xafec2c, 3.4, 12, 1.4);
+    const greenBounce = new THREE.PointLight(0xafec2c, 1.1, 12, 2);
     greenBounce.position.set(0.2, -3.5, 1.8);
     scene.add(greenBounce);
     // Pixel 10 Pro Group
@@ -150,46 +166,59 @@ export default function PixelPhoneCanvas() {
     phonePivot.add(phoneModel);
     scene.add(phonePivot);
 
-    // Hardware Dimensions (accurate Pixel 10 Pro ~152.8 x 72.0 x 8.5 mm ratio)
+    // Pixel 10 Pro proportions: 152.8 × 72 × 8.6 mm, excluding the camera bump.
     const W = 1.94;
-    const H = 4.18;
-    const R = 0.29;
+    const H = (W * 152.8) / 72;
+    const D = (W * 8.6) / 72;
+    const R = 0.31;
+    const faceZ = D / 2 + 0.001;
 
-    // 1. Polished Titanium / Aluminum Unibody Frame
+    // 1. Warm polished aluminum frame with a narrow bevel.
     const frameShape = createRoundedRectShape(W, H, R);
     const frameGeo = track(
       new THREE.ExtrudeGeometry(frameShape, {
-        depth: 0.168,
+        depth: D - 0.032,
         bevelEnabled: true,
-        bevelThickness: 0.022,
-        bevelSize: 0.022,
+        bevelThickness: 0.016,
+        bevelSize: 0.016,
         bevelSegments: 6,
         curveSegments: 24,
       }),
     );
-    frameGeo.translate(0, 0, -0.084);
+    frameGeo.translate(0, 0, -(D - 0.032) / 2);
 
-    const titaniumMat = track(
+    const frameMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0xd6e0dc,
-        metalness: 0.92,
-        roughness: 0.17,
-        envMapIntensity: 1.35,
+        color: 0xc9c9b2,
+        metalness: 0.82,
+        roughness: 0.28,
       }),
     );
-    const frameMesh = new THREE.Mesh(frameGeo, titaniumMat);
+    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
     phoneModel.add(frameMesh);
 
     // Right rail hardware buttons (Pixel signature: Power above Volume)
     const buttonGeoPower = track(new THREE.BoxGeometry(0.036, 0.25, 0.068));
-    const powerBtn = new THREE.Mesh(buttonGeoPower, titaniumMat);
+    const powerBtn = new THREE.Mesh(buttonGeoPower, frameMat);
     powerBtn.position.set(W / 2 + 0.024, 0.62, 0);
     phoneModel.add(powerBtn);
 
     const buttonGeoVol = track(new THREE.BoxGeometry(0.036, 0.52, 0.068));
-    const volBtn = new THREE.Mesh(buttonGeoVol, titaniumMat);
+    const volBtn = new THREE.Mesh(buttonGeoVol, frameMat);
     volBtn.position.set(W / 2 + 0.024, 0.08, 0);
     phoneModel.add(volBtn);
+
+    const antennaMat = track(
+      new THREE.MeshStandardMaterial({ color: 0xa5ad95, roughness: 0.65 }),
+    );
+    const antennaGeo = track(new THREE.BoxGeometry(0.006, 0.026, D - 0.045));
+    for (const x of [-W / 2 - 0.016, W / 2 + 0.016]) {
+      for (const y of [-1.48, 1.48]) {
+        const antenna = new THREE.Mesh(antennaGeo, antennaMat);
+        antenna.position.set(x, y, 0);
+        phoneModel.add(antenna);
+      }
+    }
 
     // Bottom rail USB-C port & speaker cutouts
     const darkPortMat = track(
@@ -220,7 +249,7 @@ export default function PixelPhoneCanvas() {
     speakerRight.position.set(0.46, -H / 2 - 0.018, 0);
     phoneModel.add(speakerRight);
 
-    // 2. Front Black Bezel + Glowing OLED Kupass Display (+Z)
+    // 2. Thin black bezel and Kupass OLED display (+Z).
     const bezelW = W - 0.05;
     const bezelH = H - 0.05;
     const bezelGeo = track(
@@ -229,21 +258,21 @@ export default function PixelPhoneCanvas() {
     const bezelMat = track(
       new THREE.MeshPhysicalMaterial({
         color: 0x060a09,
-        roughness: 0.12,
+        roughness: 0.24,
         metalness: 0.05,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.05,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.18,
       }),
     );
     const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
-    bezelMesh.position.z = 0.1065;
+    bezelMesh.position.z = faceZ;
     phoneModel.add(bezelMesh);
 
-    const screenW = W - 0.155;
-    const screenH = H - 0.165;
+    const screenW = W - 0.13;
+    const screenH = H - 0.13;
     const screenGeo = track(
       new THREE.ShapeGeometry(
-        createRoundedRectShape(screenW, screenH, 0.215),
+        createRoundedRectShape(screenW, screenH, R - 0.065),
         24,
       ),
     );
@@ -272,29 +301,29 @@ export default function PixelPhoneCanvas() {
         emissiveMap: screenTex,
         emissive: new THREE.Color(0xffffff),
         emissiveIntensity: 1.0,
-        roughness: 0.12,
+        roughness: 0.26,
         metalness: 0.0,
-        clearcoat: 0.18,
-        clearcoatRoughness: 0.08,
-        envMapIntensity: 0.25,
+        clearcoat: 0.08,
+        clearcoatRoughness: 0.2,
+        specularIntensity: 0.25,
         toneMapped: false,
       }),
     );
     const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-    screenMesh.position.z = 0.108;
+    screenMesh.position.z = faceZ + 0.002;
     phoneModel.add(screenMesh);
 
     const opticGlassMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: 0x052e23,
-        metalness: 0.25,
-        roughness: 0.04,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.02,
-        envMapIntensity: 2.2,
+        color: 0x111726,
+        metalness: 0.15,
+        roughness: 0.18,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.12,
+        iridescence: 0.2,
       }),
     );
-    // 3. Back Frosted Porcelain-Sage Glass (-Z)
+    // 3. Frosted sage back glass (-Z).
     const backTex = track(createBackGlassTexture());
     const backGeo = track(
       new THREE.ShapeGeometry(createRoundedRectShape(bezelW, bezelH, 0.26), 24),
@@ -303,28 +332,30 @@ export default function PixelPhoneCanvas() {
     const backMat = track(
       new THREE.MeshPhysicalMaterial({
         map: backTex,
-        roughness: 0.36,
-        metalness: 0.04,
-        clearcoat: 0.48,
-        clearcoatRoughness: 0.26,
+        roughness: 0.52,
+        metalness: 0.0,
+        clearcoat: 0.18,
+        clearcoatRoughness: 0.4,
+        specularIntensity: 0.45,
       }),
     );
     const backMesh = new THREE.Mesh(backGeo, backMat);
     backMesh.rotation.y = Math.PI;
-    backMesh.position.z = -0.1065;
+    backMesh.position.z = -faceZ;
     phoneModel.add(backMesh);
 
-    // 4. Iconic Pixel 10 Pro Detached Floating Pill Camera Visor (-Z, upper third)
+    // 4. Raised metal camera bar; flash and thermometer sit outside the black glass.
     const visorGroup = new THREE.Group();
-    visorGroup.position.set(0, 1.18, 0);
+    visorGroup.position.set(0, 1.35, 0);
     phoneModel.add(visorGroup);
 
-    const visorW = 1.62;
-    const visorH = 0.57;
+    const visorW = 1.74;
+    const visorH = 0.61;
+    const visorZ = -faceZ - 0.112;
     const visorShape = createRoundedRectShape(visorW, visorH, visorH / 2);
     const visorHousingGeo = track(
       new THREE.ExtrudeGeometry(visorShape, {
-        depth: 0.085,
+        depth: 0.09,
         bevelEnabled: true,
         bevelThickness: 0.022,
         bevelSize: 0.022,
@@ -332,50 +363,49 @@ export default function PixelPhoneCanvas() {
         curveSegments: 28,
       }),
     );
-    // Extrudes from 0..0.085 (+bevel -0.022..0.107). Rotate 180deg Y so it protrudes toward -Z!
+    // Extrude toward the back, with the bevel seated inside the glass panel.
     visorHousingGeo.rotateY(Math.PI);
     const visorHousingMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0xd0dcd7,
-        metalness: 0.95,
-        roughness: 0.12,
-        envMapIntensity: 1.5,
+        color: 0xcacbb4,
+        metalness: 0.78,
+        roughness: 0.3,
       }),
     );
     const visorHousing = new THREE.Mesh(visorHousingGeo, visorHousingMat);
-    visorHousing.position.z = -0.102;
+    visorHousing.position.z = -faceZ;
     visorGroup.add(visorHousing);
 
-    // Glossy obsidian glass pill inset on the visor face (at z = -0.212)
+    // The lens window occupies the left side when viewing the back.
     const visorGlassGeo = track(
-      new THREE.ShapeGeometry(createRoundedRectShape(1.48, 0.43, 0.215), 28),
+      new THREE.ShapeGeometry(createRoundedRectShape(1.29, 0.51, 0.255), 28),
     );
     const visorGlassMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: 0x070b0a,
-        metalness: 0.12,
-        roughness: 0.04,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.02,
-        envMapIntensity: 1.8,
+        color: 0x050608,
+        metalness: 0.05,
+        roughness: 0.22,
+        clearcoat: 0.3,
+        clearcoatRoughness: 0.16,
+        specularIntensity: 0.4,
       }),
     );
     const visorGlass = new THREE.Mesh(visorGlassGeo, visorGlassMat);
     visorGlass.rotation.y = Math.PI;
-    visorGlass.position.z = -0.211;
+    visorGlass.position.set(0.18, 0, visorZ - 0.001);
     visorGroup.add(visorGlass);
 
     const lensBezelMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x26302d,
-        metalness: 0.85,
-        roughness: 0.22,
+        color: 0x1c2027,
+        metalness: 0.65,
+        roughness: 0.32,
       }),
     );
     const lensInnerBarrelMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x0b100e,
-        metalness: 0.3,
+        color: 0x08090d,
+        metalness: 0.1,
         roughness: 0.55,
       }),
     );
@@ -387,7 +417,7 @@ export default function PixelPhoneCanvas() {
         lensBezelMat,
       );
       bezel.rotation.y = Math.PI;
-      bezel.position.set(x, 0, -0.2125);
+      bezel.position.set(x, 0, visorZ - 0.003);
       visorGroup.add(bezel);
 
       const barrel = new THREE.Mesh(
@@ -395,7 +425,7 @@ export default function PixelPhoneCanvas() {
         lensInnerBarrelMat,
       );
       barrel.rotation.y = Math.PI;
-      barrel.position.set(x, 0, -0.2122);
+      barrel.position.set(x, 0, visorZ - 0.002);
       visorGroup.add(barrel);
 
       const glass = new THREE.Mesh(
@@ -403,7 +433,7 @@ export default function PixelPhoneCanvas() {
         opticGlassMat,
       );
       glass.rotation.y = Math.PI;
-      glass.position.set(x, 0, -0.213);
+      glass.position.set(x, 0, visorZ - 0.004);
       visorGroup.add(glass);
 
       // Subtle aperture pinpoint
@@ -412,13 +442,25 @@ export default function PixelPhoneCanvas() {
         track(new THREE.MeshBasicMaterial({ color: 0x020605 })),
       );
       iris.rotation.y = Math.PI;
-      iris.position.set(x, 0, -0.2134);
+      iris.position.set(x, 0, visorZ - 0.005);
       visorGroup.add(iris);
+
+      const coating = new THREE.Mesh(
+        track(new THREE.CircleGeometry(glassR * 0.22, 16)),
+        track(new THREE.MeshBasicMaterial({
+          color: 0x443863,
+          transparent: true,
+          opacity: 0.55,
+        })),
+      );
+      coating.rotation.y = Math.PI;
+      coating.position.set(x + glassR * 0.3, glassR * 0.3, visorZ - 0.006);
+      visorGroup.add(coating);
     };
 
-    // Main 50MP Wide (left when viewing back = +x) & 48MP Ultrawide
-    addCircularCamera(0.45, 0.142, 0.088);
-    addCircularCamera(0.08, 0.132, 0.076);
+    // Smaller ultrawide, larger main camera, then the squared periscope optic.
+    addCircularCamera(0.61, 0.11, 0.075);
+    addCircularCamera(0.21, 0.15, 0.108);
 
     // Signature Pixel Pro 5x Periscope Telephoto (rounded square optic!)
     const periFrameGeo = track(
@@ -426,7 +468,7 @@ export default function PixelPhoneCanvas() {
     );
     const periFrame = new THREE.Mesh(periFrameGeo, lensBezelMat);
     periFrame.rotation.y = Math.PI;
-    periFrame.position.set(-0.29, 0, -0.2124);
+    periFrame.position.set(-0.19, 0, visorZ - 0.003);
     visorGroup.add(periFrame);
 
     const periWellGeo = track(
@@ -434,7 +476,7 @@ export default function PixelPhoneCanvas() {
     );
     const periWell = new THREE.Mesh(periWellGeo, lensInnerBarrelMat);
     periWell.rotation.y = Math.PI;
-    periWell.position.set(-0.29, 0, -0.2128);
+    periWell.position.set(-0.19, 0, visorZ - 0.004);
     visorGroup.add(periWell);
 
     const periGlassGeo = track(
@@ -442,35 +484,41 @@ export default function PixelPhoneCanvas() {
     );
     const periGlass = new THREE.Mesh(periGlassGeo, opticGlassMat);
     periGlass.rotation.y = Math.PI;
-    periGlass.position.set(-0.29, 0, -0.2133);
+    periGlass.position.set(-0.19, 0, visorZ - 0.005);
     visorGroup.add(periGlass);
 
     // LED Flash + Temp / Laser AF sensor
     const flashMat = track(
       new THREE.MeshStandardMaterial({
         color: 0xfef7e0,
-        emissive: 0xfef3c7,
-        emissiveIntensity: 0.18,
-        roughness: 0.35,
+        roughness: 0.65,
       }),
     );
     const flash = new THREE.Mesh(
-      track(new THREE.CircleGeometry(0.048, 20)),
+      track(new THREE.CircleGeometry(0.059, 24)),
       flashMat,
     );
     flash.rotation.y = Math.PI;
-    flash.position.set(-0.56, 0.075, -0.2128);
+    flash.position.set(-0.65, 0.12, visorZ - 0.003);
     visorGroup.add(flash);
 
     const tempSensor = new THREE.Mesh(
-      track(new THREE.CircleGeometry(0.032, 20)),
-      opticGlassMat,
+      track(new THREE.CircleGeometry(0.043, 24)),
+      lensInnerBarrelMat,
     );
     tempSensor.rotation.y = Math.PI;
-    tempSensor.position.set(-0.56, -0.078, -0.2128);
+    tempSensor.position.set(-0.65, -0.1, visorZ - 0.003);
     visorGroup.add(tempSensor);
 
-    // Hero angle: clean 3/4 front pose keeping screen text sharp + titanium rail visible
+    phoneModel.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+    screenMesh.receiveShadow = false;
+
+    // Hero angle: readable screen with the polished side rail visible.
     const baseTiltZ = -0.28;
     const basePitchX = 0.08;
     const baseHeroYaw = -0.22;
@@ -558,12 +606,14 @@ export default function PixelPhoneCanvas() {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const clock = new THREE.Clock();
+    const timer = track(new THREE.Timer());
+    timer.connect(document);
     let rafId = 0;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      timer.update();
+      const t = timer.getElapsed();
       const swayYaw = reducedMotion ? 0 : Math.sin(t * 0.7) * 0.06;
       const floatY = reducedMotion ? 0 : Math.sin(t * 1.35) * 0.075;
       dragOffsetYaw = THREE.MathUtils.lerp(dragOffsetYaw, targetDragYaw, 0.12);
