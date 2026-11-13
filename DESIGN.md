@@ -16,13 +16,13 @@ Design specification for the **Kupass** open-source password manager web experie
 
 Defined in `app/globals.css` under Tailwind CSS v4 `@theme`:
 
-| Token | Hex | Role | Usage |
-| :--- | :--- | :--- | :--- |
-| `--color-kupass-primary` | `#008c45` | Primary Brand Green | Hero display headline (`Stay secure`), CTA icon accent, primary badges |
-| `--color-kupass-mint` | `#dffbc0` | Soft Lime Surface | Upper dome glow transition, button hover surface, pill badges, text selection |
-| `--color-kupass-lime` | `#afec2c` | Electric Lime Accent | Mid-dome energy gradient, active focus rings, secondary tags, 3D bounce light |
-| `--color-kupass-deep` | `#004d25` | Deep Forest Ink | Primary body text, CTA button label, modal headings, bottom dome anchor |
-| `--color-kupass-surface` | `#f7faee` | App Warm Off-White | Mobile app canvas and secondary card surface |
+| Token                    | Hex       | Role                 | Usage                                                                         |
+| :----------------------- | :-------- | :------------------- | :---------------------------------------------------------------------------- |
+| `--color-kupass-primary` | `#008c45` | Primary Brand Green  | Hero display headline (`Stay secure`), CTA icon accent, primary badges        |
+| `--color-kupass-mint`    | `#dffbc0` | Soft Lime Surface    | Upper dome glow transition, button hover surface, pill badges, text selection |
+| `--color-kupass-lime`    | `#afec2c` | Electric Lime Accent | Mid-dome energy gradient, active focus rings, secondary tags, 3D bounce light |
+| `--color-kupass-deep`    | `#004d25` | Deep Forest Ink      | Primary body text, CTA button label, modal headings, bottom dome anchor       |
+| `--color-kupass-surface` | `#f7faee` | App Warm Off-White   | Mobile app canvas and secondary card surface                                  |
 
 ### Contrast & Accessibility Rules
 
@@ -36,10 +36,10 @@ Defined in `app/globals.css` under Tailwind CSS v4 `@theme`:
 
 Configured via `next/font/local` in `common/font.ts` and exposed to Tailwind v4 via CSS variables:
 
-| Role | Font Family | Variable | Weight Range | Usage |
-| :--- | :--- | :--- | :--- | :--- |
-| Primary Sans (`--font-sans`) | Google Sans Flex | `--font-google-sans-flex` | `100–900` | Display headlines, CTA buttons, modal UI, body copy |
-| Security Mono (`--font-mono`) | Heming | `--font-heming` | `100–900` | Vault headings, keys, TOTP/code identifiers |
+| Role                          | Font Family      | Variable                  | Weight Range | Usage                                               |
+| :---------------------------- | :--------------- | :------------------------ | :----------- | :-------------------------------------------------- |
+| Primary Sans (`--font-sans`)  | Google Sans Flex | `--font-google-sans-flex` | `100–900`    | Display headlines, CTA buttons, modal UI, body copy |
+| Security Mono (`--font-mono`) | Heming           | `--font-heming`           | `100–900`    | Vault headings, keys, TOTP/code identifiers         |
 
 ### Hero Type Scale
 
