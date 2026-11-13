@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-
-function createRoundedRectShape(width: number, height: number, radius: number): THREE.Shape {
+function createRoundedRectShape(
+  width: number,
+  height: number,
+  radius: number,
+): THREE.Shape {
   const shape = new THREE.Shape();
   const x = -width / 2;
   const y = -height / 2;
@@ -24,11 +27,19 @@ function createRoundedRectShape(width: number, height: number, radius: number): 
   return shape;
 }
 
-function normalizeShapeUVs(geom: THREE.ShapeGeometry, width: number, height: number) {
+function normalizeShapeUVs(
+  geom: THREE.ShapeGeometry,
+  width: number,
+  height: number,
+) {
   const pos = geom.attributes.position;
   const uv = geom.attributes.uv;
   for (let i = 0; i < pos.count; i++) {
-    uv.setXY(i, (pos.getX(i) + width / 2) / width, (pos.getY(i) + height / 2) / height);
+    uv.setXY(
+      i,
+      (pos.getX(i) + width / 2) / width,
+      (pos.getY(i) + height / 2) / height,
+    );
   }
   uv.needsUpdate = true;
 }
@@ -154,7 +165,7 @@ export default function PixelPhoneCanvas() {
         bevelSize: 0.022,
         bevelSegments: 6,
         curveSegments: 24,
-      })
+      }),
     );
     frameGeo.translate(0, 0, -0.084);
 
@@ -164,7 +175,7 @@ export default function PixelPhoneCanvas() {
         metalness: 0.92,
         roughness: 0.17,
         envMapIntensity: 1.35,
-      })
+      }),
     );
     const frameMesh = new THREE.Mesh(frameGeo, titaniumMat);
     phoneModel.add(frameMesh);
@@ -186,24 +197,35 @@ export default function PixelPhoneCanvas() {
         color: 0x111917,
         metalness: 0.4,
         roughness: 0.6,
-      })
+      }),
     );
-    const usbPort = new THREE.Mesh(track(new THREE.BoxGeometry(0.28, 0.018, 0.075)), darkPortMat);
+    const usbPort = new THREE.Mesh(
+      track(new THREE.BoxGeometry(0.28, 0.018, 0.075)),
+      darkPortMat,
+    );
     usbPort.position.set(0, -H / 2 - 0.018, 0);
     phoneModel.add(usbPort);
 
-    const speakerLeft = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.015, 0.045)), darkPortMat);
+    const speakerLeft = new THREE.Mesh(
+      track(new THREE.BoxGeometry(0.24, 0.015, 0.045)),
+      darkPortMat,
+    );
     speakerLeft.position.set(-0.46, -H / 2 - 0.018, 0);
     phoneModel.add(speakerLeft);
 
-    const speakerRight = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.015, 0.045)), darkPortMat);
+    const speakerRight = new THREE.Mesh(
+      track(new THREE.BoxGeometry(0.24, 0.015, 0.045)),
+      darkPortMat,
+    );
     speakerRight.position.set(0.46, -H / 2 - 0.018, 0);
     phoneModel.add(speakerRight);
 
     // 2. Front Black Bezel + Glowing OLED Kupass Display (+Z)
     const bezelW = W - 0.05;
     const bezelH = H - 0.05;
-    const bezelGeo = track(new THREE.ShapeGeometry(createRoundedRectShape(bezelW, bezelH, 0.26), 24));
+    const bezelGeo = track(
+      new THREE.ShapeGeometry(createRoundedRectShape(bezelW, bezelH, 0.26), 24),
+    );
     const bezelMat = track(
       new THREE.MeshPhysicalMaterial({
         color: 0x060a09,
@@ -211,7 +233,7 @@ export default function PixelPhoneCanvas() {
         metalness: 0.05,
         clearcoat: 1.0,
         clearcoatRoughness: 0.05,
-      })
+      }),
     );
     const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
     bezelMesh.position.z = 0.1065;
@@ -219,7 +241,12 @@ export default function PixelPhoneCanvas() {
 
     const screenW = W - 0.155;
     const screenH = H - 0.165;
-    const screenGeo = track(new THREE.ShapeGeometry(createRoundedRectShape(screenW, screenH, 0.215), 24));
+    const screenGeo = track(
+      new THREE.ShapeGeometry(
+        createRoundedRectShape(screenW, screenH, 0.215),
+        24,
+      ),
+    );
     normalizeShapeUVs(screenGeo, screenW, screenH);
 
     const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
@@ -232,7 +259,7 @@ export default function PixelPhoneCanvas() {
         tex.magFilter = THREE.LinearFilter;
         tex.anisotropy = maxAniso;
         tex.needsUpdate = true;
-      })
+      }),
     );
     screenTex.colorSpace = THREE.SRGBColorSpace;
     screenTex.generateMipmaps = true;
@@ -251,7 +278,7 @@ export default function PixelPhoneCanvas() {
         clearcoatRoughness: 0.08,
         envMapIntensity: 0.25,
         toneMapped: false,
-      })
+      }),
     );
     const screenMesh = new THREE.Mesh(screenGeo, screenMat);
     screenMesh.position.z = 0.108;
@@ -265,11 +292,13 @@ export default function PixelPhoneCanvas() {
         clearcoat: 1.0,
         clearcoatRoughness: 0.02,
         envMapIntensity: 2.2,
-      })
+      }),
     );
     // 3. Back Frosted Porcelain-Sage Glass (-Z)
     const backTex = track(createBackGlassTexture());
-    const backGeo = track(new THREE.ShapeGeometry(createRoundedRectShape(bezelW, bezelH, 0.26), 24));
+    const backGeo = track(
+      new THREE.ShapeGeometry(createRoundedRectShape(bezelW, bezelH, 0.26), 24),
+    );
     normalizeShapeUVs(backGeo, bezelW, bezelH);
     const backMat = track(
       new THREE.MeshPhysicalMaterial({
@@ -278,7 +307,7 @@ export default function PixelPhoneCanvas() {
         metalness: 0.04,
         clearcoat: 0.48,
         clearcoatRoughness: 0.26,
-      })
+      }),
     );
     const backMesh = new THREE.Mesh(backGeo, backMat);
     backMesh.rotation.y = Math.PI;
@@ -301,7 +330,7 @@ export default function PixelPhoneCanvas() {
         bevelSize: 0.022,
         bevelSegments: 6,
         curveSegments: 28,
-      })
+      }),
     );
     // Extrudes from 0..0.085 (+bevel -0.022..0.107). Rotate 180deg Y so it protrudes toward -Z!
     visorHousingGeo.rotateY(Math.PI);
@@ -311,7 +340,7 @@ export default function PixelPhoneCanvas() {
         metalness: 0.95,
         roughness: 0.12,
         envMapIntensity: 1.5,
-      })
+      }),
     );
     const visorHousing = new THREE.Mesh(visorHousingGeo, visorHousingMat);
     visorHousing.position.z = -0.102;
@@ -319,7 +348,7 @@ export default function PixelPhoneCanvas() {
 
     // Glossy obsidian glass pill inset on the visor face (at z = -0.212)
     const visorGlassGeo = track(
-      new THREE.ShapeGeometry(createRoundedRectShape(1.48, 0.43, 0.215), 28)
+      new THREE.ShapeGeometry(createRoundedRectShape(1.48, 0.43, 0.215), 28),
     );
     const visorGlassMat = track(
       new THREE.MeshPhysicalMaterial({
@@ -329,7 +358,7 @@ export default function PixelPhoneCanvas() {
         clearcoat: 1.0,
         clearcoatRoughness: 0.02,
         envMapIntensity: 1.8,
-      })
+      }),
     );
     const visorGlass = new THREE.Mesh(visorGlassGeo, visorGlassMat);
     visorGlass.rotation.y = Math.PI;
@@ -341,32 +370,38 @@ export default function PixelPhoneCanvas() {
         color: 0x26302d,
         metalness: 0.85,
         roughness: 0.22,
-      })
+      }),
     );
     const lensInnerBarrelMat = track(
       new THREE.MeshStandardMaterial({
         color: 0x0b100e,
         metalness: 0.3,
         roughness: 0.55,
-      })
+      }),
     );
 
     // Helper for circular wide & ultrawide lenses on the back visor (facing -Z)
     const addCircularCamera = (x: number, outerR: number, glassR: number) => {
       const bezel = new THREE.Mesh(
         track(new THREE.RingGeometry(outerR * 0.82, outerR, 32)),
-        lensBezelMat
+        lensBezelMat,
       );
       bezel.rotation.y = Math.PI;
       bezel.position.set(x, 0, -0.2125);
       visorGroup.add(bezel);
 
-      const barrel = new THREE.Mesh(track(new THREE.CircleGeometry(outerR * 0.82, 32)), lensInnerBarrelMat);
+      const barrel = new THREE.Mesh(
+        track(new THREE.CircleGeometry(outerR * 0.82, 32)),
+        lensInnerBarrelMat,
+      );
       barrel.rotation.y = Math.PI;
       barrel.position.set(x, 0, -0.2122);
       visorGroup.add(barrel);
 
-      const glass = new THREE.Mesh(track(new THREE.CircleGeometry(glassR, 28)), opticGlassMat);
+      const glass = new THREE.Mesh(
+        track(new THREE.CircleGeometry(glassR, 28)),
+        opticGlassMat,
+      );
       glass.rotation.y = Math.PI;
       glass.position.set(x, 0, -0.213);
       visorGroup.add(glass);
@@ -374,7 +409,7 @@ export default function PixelPhoneCanvas() {
       // Subtle aperture pinpoint
       const iris = new THREE.Mesh(
         track(new THREE.CircleGeometry(glassR * 0.38, 20)),
-        track(new THREE.MeshBasicMaterial({ color: 0x020605 }))
+        track(new THREE.MeshBasicMaterial({ color: 0x020605 })),
       );
       iris.rotation.y = Math.PI;
       iris.position.set(x, 0, -0.2134);
@@ -386,19 +421,25 @@ export default function PixelPhoneCanvas() {
     addCircularCamera(0.08, 0.132, 0.076);
 
     // Signature Pixel Pro 5x Periscope Telephoto (rounded square optic!)
-    const periFrameGeo = track(new THREE.ShapeGeometry(createRoundedRectShape(0.245, 0.245, 0.06), 16));
+    const periFrameGeo = track(
+      new THREE.ShapeGeometry(createRoundedRectShape(0.245, 0.245, 0.06), 16),
+    );
     const periFrame = new THREE.Mesh(periFrameGeo, lensBezelMat);
     periFrame.rotation.y = Math.PI;
     periFrame.position.set(-0.29, 0, -0.2124);
     visorGroup.add(periFrame);
 
-    const periWellGeo = track(new THREE.ShapeGeometry(createRoundedRectShape(0.20, 0.20, 0.045), 16));
+    const periWellGeo = track(
+      new THREE.ShapeGeometry(createRoundedRectShape(0.2, 0.2, 0.045), 16),
+    );
     const periWell = new THREE.Mesh(periWellGeo, lensInnerBarrelMat);
     periWell.rotation.y = Math.PI;
     periWell.position.set(-0.29, 0, -0.2128);
     visorGroup.add(periWell);
 
-    const periGlassGeo = track(new THREE.ShapeGeometry(createRoundedRectShape(0.145, 0.115, 0.025), 12));
+    const periGlassGeo = track(
+      new THREE.ShapeGeometry(createRoundedRectShape(0.145, 0.115, 0.025), 12),
+    );
     const periGlass = new THREE.Mesh(periGlassGeo, opticGlassMat);
     periGlass.rotation.y = Math.PI;
     periGlass.position.set(-0.29, 0, -0.2133);
@@ -411,14 +452,20 @@ export default function PixelPhoneCanvas() {
         emissive: 0xfef3c7,
         emissiveIntensity: 0.18,
         roughness: 0.35,
-      })
+      }),
     );
-    const flash = new THREE.Mesh(track(new THREE.CircleGeometry(0.048, 20)), flashMat);
+    const flash = new THREE.Mesh(
+      track(new THREE.CircleGeometry(0.048, 20)),
+      flashMat,
+    );
     flash.rotation.y = Math.PI;
     flash.position.set(-0.56, 0.075, -0.2128);
     visorGroup.add(flash);
 
-    const tempSensor = new THREE.Mesh(track(new THREE.CircleGeometry(0.032, 20)), opticGlassMat);
+    const tempSensor = new THREE.Mesh(
+      track(new THREE.CircleGeometry(0.032, 20)),
+      opticGlassMat,
+    );
     tempSensor.rotation.y = Math.PI;
     tempSensor.position.set(-0.56, -0.078, -0.2128);
     visorGroup.add(tempSensor);
@@ -451,14 +498,14 @@ export default function PixelPhoneCanvas() {
       const phoneWorldH = 4.55;
       const phoneWorldW = 2.95;
       const targetHeightFraction = camera.aspect >= 1 ? 0.62 : 0.54;
-      const targetWidthFraction = 0.80;
+      const targetWidthFraction = 0.8;
       const vFovRad = (camera.fov * Math.PI) / 180;
       const desiredWorldH = phoneWorldH / targetHeightFraction;
-      const distH = (desiredWorldH / 2) / Math.tan(vFovRad / 2);
+      const distH = desiredWorldH / 2 / Math.tan(vFovRad / 2);
 
       const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * camera.aspect);
       const desiredWorldW = phoneWorldW / targetWidthFraction;
-      const distW = (desiredWorldW / 2) / Math.tan(hFovRad / 2);
+      const distW = desiredWorldW / 2 / Math.tan(hFovRad / 2);
 
       camera.position.z = Math.max(distH, distW);
       camera.updateProjectionMatrix();
@@ -488,7 +535,11 @@ export default function PixelPhoneCanvas() {
       lastY = e.clientY;
 
       targetDragYaw += dx * 0.011;
-      targetDragPitch = THREE.MathUtils.clamp(targetDragPitch + dy * 0.008, -0.65, 0.65);
+      targetDragPitch = THREE.MathUtils.clamp(
+        targetDragPitch + dy * 0.008,
+        -0.65,
+        0.65,
+      );
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -504,7 +555,9 @@ export default function PixelPhoneCanvas() {
     canvasEl.addEventListener("pointerup", onPointerUp);
     canvasEl.addEventListener("pointercancel", onPointerUp);
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const clock = new THREE.Clock();
     let rafId = 0;
 
@@ -514,10 +567,22 @@ export default function PixelPhoneCanvas() {
       const swayYaw = reducedMotion ? 0 : Math.sin(t * 0.7) * 0.06;
       const floatY = reducedMotion ? 0 : Math.sin(t * 1.35) * 0.075;
       dragOffsetYaw = THREE.MathUtils.lerp(dragOffsetYaw, targetDragYaw, 0.12);
-      dragOffsetPitch = THREE.MathUtils.lerp(dragOffsetPitch, targetDragPitch, 0.12);
+      dragOffsetPitch = THREE.MathUtils.lerp(
+        dragOffsetPitch,
+        targetDragPitch,
+        0.12,
+      );
 
-      currentYaw = THREE.MathUtils.lerp(currentYaw, baseHeroYaw + dragOffsetYaw + swayYaw, 0.085);
-      currentPitch = THREE.MathUtils.lerp(currentPitch, basePitchX + dragOffsetPitch, 0.085);
+      currentYaw = THREE.MathUtils.lerp(
+        currentYaw,
+        baseHeroYaw + dragOffsetYaw + swayYaw,
+        0.085,
+      );
+      currentPitch = THREE.MathUtils.lerp(
+        currentPitch,
+        basePitchX + dragOffsetPitch,
+        0.085,
+      );
 
       phonePivot.rotation.set(currentPitch, currentYaw, baseTiltZ);
       phonePivot.position.y = baseYOffset + floatY;
@@ -547,7 +612,7 @@ export default function PixelPhoneCanvas() {
   if (webglFailed) {
     return (
       <div className="flex h-full w-full items-center justify-center">
-        <div className="relative h-72 w-36 -rotate-12 rounded-[2rem] border-4 border-zinc-300 bg-zinc-100 p-3 shadow-2xl sm:h-88 sm:w-44">
+        <div className="relative h-72 w-36 -rotate-12 rounded-4xl border-4 border-zinc-300 bg-zinc-100 p-3 shadow-2xl sm:h-88 sm:w-44">
           <div className="mx-auto mt-6 flex h-10 w-28 items-center justify-around rounded-full bg-zinc-900 px-2.5 shadow-inner">
             <span className="h-4 w-4 rounded-full bg-emerald-950 ring-2 ring-zinc-700" />
             <span className="h-3.5 w-3.5 rounded-full bg-emerald-950 ring-2 ring-zinc-700" />

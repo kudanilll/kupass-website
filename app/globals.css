@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-heming), ui-monospace, SFMono-Regular, monospace;
 
   --color-kupass-primary: #008c45;
