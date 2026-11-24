@@ -36,6 +36,7 @@ Contrast: Deep on Surface 9.6:1, Deep on Lime 7.4:1, Surface on Night 16:1. Prim
 
 - Google Sans Flex (variable, self-hosted WOFF2): display and body. Semibold (600) for every heading, never bold. Display tracking -0.05em to -0.035em, leading 0.95 to 1.1. Body 17px / 1.55.
 - Heming (self-hosted WOFF2): short labels, versions, counters. 12 to 13px, uppercase.
+- Type scale: 16px (text-base) is the reference for body copy; 14px (text-sm) is the floor and is used sparingly, for labels and code only. No eyebrow labels above headings.
 - Tracking is tight everywhere: `--tight` (-0.025em) on body and labels, tighter on display sizes.
 - SplitText masks get padding (`.line-mask`, `.char-mask`) so descenders and overhangs are never clipped.
 
@@ -47,7 +48,7 @@ Contrast: Deep on Surface 9.6:1, Deep on Lime 7.4:1, Surface on Night 16:1. Prim
 - Eases: `expo.out` for arrivals, `power4.inOut` for the loader doors, `none` for scrubs. Big things 1 to 1.4s, small things 0.3 to 0.6s, stagger 30 to 80ms.
 - One clock: Lenis and the phone driver run on `gsap.ticker`. No scroll listeners.
 - Idle state: the phone floats and follows the pointer slightly; the privacy orbit turns; the clipboard ring counts down. All stop under reduced motion.
-- Micro-interactions, one per role: primary buttons flood with a fill from the pointer's side and the icon travels; nav links draw an underline; bento cards tilt toward the pointer with a glare; inline links keep an underline that rises; FAQ icons turn into a cross.
+- Micro-interactions, one per role: primary buttons flood with a fill from the pointer's side and the icon rolls (two copies, transitions, so it never jumps); bento icons redraw their strokes on hover and each card's art answers (scan speeds up, ring spins, file lifts, frame tightens); nav links draw an underline; bento cards tilt toward the pointer with a glare; inline links keep an underline that rises; FAQ icons turn into a cross.
 
 ## Sections
 
@@ -55,7 +56,7 @@ Contrast: Deep on Surface 9.6:1, Deep on Lime 7.4:1, Surface on Night 16:1. Prim
 HERO        [brand]      [features privacy faq]      [download]
             STAY        (phone)        SECURE      (mobile: stacked)
             meta                [Download APK]            scroll
-IDEA        ■ why kupass                           |  phone (back)
+IDEA        Big statement as the heading            |  phone (back)
             Big statement, words light up on scroll |
             45 s | 3.7 MB | 0
 BENTO       h2 left                    p right
@@ -64,8 +65,8 @@ BENTO       h2 left                    p right
             [ backup 2x1      ][ import ][ shield]
             [ offline ][ vault/brankas ][ open source 2x1 ]
 PRIVACY     night ground expands from a card to full bleed
-            h2 + copy  |  device boundary ring, phone in the middle,
-                       |  two outgoing lines with domain-only packets
+            h2                                   lede
+            STAYS (big list, locks draw shut) | phone | LEAVES (two cards, a streak runs out)
 DOWNLOAD    lime panel: headline, CTA, SHA-256 check | phone lands
 FAQ         h2 left | details list right
 FOOTER      giant wordmark, project links

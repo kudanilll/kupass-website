@@ -3,7 +3,7 @@ import { CopyButton, ThemeCard } from "@/components/interactive";
 import { Motion } from "@/components/motion";
 import { PhoneStage } from "@/components/phone-stage";
 import { Preloader } from "@/components/preloader";
-import { FillButton, Icon, KupassMark, PhoneSlot, project, release } from "@/components/site-ui";
+import { FillButton, Icon, KupassMark, PhoneSlot, RollIcon, project, release } from "@/components/site-ui";
 import { siteUrl } from "@/common/site";
 import type { CSSProperties } from "react";
 
@@ -66,8 +66,7 @@ export default function Home() {
         <section className="idea" id="idea" aria-labelledby="idea-title">
           <div className="shell idea-grid">
             <div className="idea-copy">
-              <h2 id="idea-title" className="kicker">Why Kupass</h2>
-              <p className="idea-text">Kupass keeps your passwords on the phone in your hand. There is no account to make, and no cloud you have to trust.</p>
+              <h2 id="idea-title" className="idea-text">Kupass keeps your passwords on the phone in your hand. There is no account to make, and no cloud you have to trust.</h2>
               <dl className="stats">
                 <div><dt>Copied passwords leave the clipboard</dt><dd><span data-count="45">45</span><small>s</small></dd></div>
                 <div><dt>The whole app, ready to install</dt><dd><span data-count="3.7" data-decimals="1">3.7</span><small>MB</small></dd></div>
@@ -150,7 +149,7 @@ export default function Home() {
 
             <article className="cell cell--import" data-cell>
               <div className="card card--white">
-                <div className="art import-art" aria-hidden="true"><span className="csv">.csv</span><Icon name="arrow" size={22} /><KupassMark size={44} /></div>
+                <div className="art import-art" aria-hidden="true"><span className="csv">.csv</span><RollIcon name="arrow" size={22} /><KupassMark size={44} /></div>
                 <div className="card-copy">
                   <h3>Bring your logins.</h3>
                   <p>Import a Google Password Manager CSV or an older Kupass backup.</p>
@@ -195,7 +194,7 @@ export default function Home() {
                   <h3>Read every line on GitHub.</h3>
                   <p>Kotlin, Jetpack Compose and Room. Free and open source.</p>
                 </div>
-                <span className="card-arrow"><Icon name="external" /></span>
+                <span className="card-arrow"><RollIcon name="external" /></span>
               </a>
             </article>
           </div>
@@ -203,51 +202,48 @@ export default function Home() {
 
         <section className="privacy" id="privacy" aria-labelledby="privacy-title">
           <div className="privacy-bg" aria-hidden="true" />
-          <div className="shell privacy-grid">
-            <div className="privacy-copy">
+          <div className="shell">
+            <div className="section-head">
               <h2 id="privacy-title" className="display" data-split>What leaves<br /><span>your phone.</span></h2>
-              <p className="lede" data-reveal>Two small requests, and neither one carries your vault.</p>
-              <ul className="leaks">
-                <li data-reveal>
-                  <h3><span className="signal" aria-hidden="true" />Site icons</h3>
-                  <p>For an entry with a public domain, Kupass sends only that domain, such as github.com, to the Favget icon service. The icon is then kept in an encrypted cache.</p>
-                </li>
-                <li data-reveal>
-                  <h3><span className="signal" aria-hidden="true" />Update check</h3>
-                  <p>At most once an hour, Kupass asks GitHub for its list of releases. The request carries nothing about you, your phone or your vault.</p>
-                </li>
-              </ul>
-              <p data-reveal><a className="link" href={security}>Read the security model and its known limits</a></p>
+              <p data-reveal>Two small requests, and neither one carries your vault. Everything else stays where you put it.</p>
             </div>
 
-            <div className="boundary" aria-hidden="true">
-              <svg viewBox="0 0 700 600" className="boundary-svg">
-                <circle cx="300" cy="300" r="290" className="b-faint" />
-                <circle cx="300" cy="300" r="250" className="b-ring" />
-                <circle cx="300" cy="300" r="250" className="b-dash" />
-                <path d="M491.5 139.3 L690 62" className="b-out" />
-                <path d="M491.5 460.7 L690 538" className="b-out" />
-                <circle cx="491.5" cy="139.3" r="5" className="pkt pkt--out" />
-                <circle cx="690" cy="538" r="5" className="pkt pkt--in" />
-              </svg>
-              <div className="orbit">
-                {stays.map((item, i) => (
-                  <span key={item} className="orbit-item" style={{ "--i": i } as CSSProperties}><span>{item}</span></span>
-                ))}
+            {/* A ledger: what stays on the left, the phone in the middle, what leaves on the right. */}
+            <div className="ledger">
+              <div className="ledger-stays">
+                <h3 className="ledger-title">Stays on your phone</h3>
+                <ul>
+                  {stays.map((item, i) => (
+                    <li key={item} data-stay style={{ "--i": i } as CSSProperties}>
+                      <span className="stay-lock" aria-hidden="true"><Icon name="lock" size={20} /></span>{item}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <span className="boundary-core"><Icon name="lock" size={36} /></span>
               <PhoneSlot name="privacy" />
-              <span className="b-label b-label--ring">Device boundary</span>
-              <span className="b-label b-label--a">github.com<em>domain only</em></span>
-              <span className="b-label b-label--b">Release list<em>from GitHub</em></span>
+              <div className="ledger-leaves">
+                <h3 className="ledger-title">Leaves your phone</h3>
+                <ul>
+                  <li data-leave>
+                    <span className="packet" aria-hidden="true" />
+                    <h4>A site&apos;s domain</h4>
+                    <p>Like <code>github.com</code>, sent to the Favget icon service so the entry gets its icon. The icon is then kept in an encrypted cache.</p>
+                  </li>
+                  <li data-leave>
+                    <span className="packet" aria-hidden="true" />
+                    <h4>A release check</h4>
+                    <p>At most once an hour, Kupass asks GitHub for its list of releases. The request carries nothing about you, your phone or your vault.</p>
+                  </li>
+                </ul>
+              </div>
             </div>
+            <p className="privacy-foot" data-reveal><a className="link" href={security}>Read the security model and its known limits</a></p>
           </div>
         </section>
 
         <section className="download shell" id="download" aria-labelledby="download-title">
           <div className="download-panel">
             <div className="download-copy">
-              <p className="kicker kicker--dark"><span className="signal" aria-hidden="true" />Available for Android</p>
               <h2 id="download-title" className="display" data-split>Put your passwords in your pocket.</h2>
               <div className="download-actions">
                 <FillButton href={release.apk} tone="deep">Download APK</FillButton>

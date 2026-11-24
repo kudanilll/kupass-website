@@ -250,7 +250,20 @@ function scrollScenes() {
 
   // Privacy: the night ground grows from a card to full bleed; the boundary ring turns with scroll.
   gsap.fromTo(".privacy-bg", { clipPath: "inset(6% 3% 0% 3% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: ".privacy", start: "top bottom", end: "top 10%", scrub: true } });
-  gsap.to(".b-dash", { rotation: 120, svgOrigin: "300 300", ease: "none", scrollTrigger: { trigger: ".privacy", start: "top bottom", end: "bottom top", scrub: true } });
+  // The ledger: what stays slides toward the phone and its locks draw shut; what leaves slides away from it.
+  const stays = document.querySelector(".ledger-stays");
+  if (stays) {
+    gsap.set("[data-stay]", { x: -48, autoAlpha: 0 });
+    gsap.set("[data-leave]", { x: -80, autoAlpha: 0 });
+    ScrollTrigger.create({
+      trigger: ".ledger", start: "top 78%", once: true,
+      onEnter: () => {
+        stays.classList.add("is-locked");
+        gsap.to("[data-stay]", { x: 0, autoAlpha: 1, duration: 1.1, stagger: 0.08, ease });
+        gsap.to("[data-leave]", { x: 0, autoAlpha: 1, duration: 1.3, stagger: 0.16, ease, delay: 0.45 });
+      },
+    });
+  }
 
   // Download panel opens up to full width as it arrives.
   gsap.from(".download-panel", { scale: 0.9, ease: "none", scrollTrigger: { trigger: ".download-panel", start: "top bottom", end: "top 25%", scrub: true } });

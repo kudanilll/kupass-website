@@ -1,4 +1,4 @@
-import { Icon, KupassMark, release } from "./site-ui";
+import { Icon, KupassMark } from "./site-ui";
 
 /**
  * Server-rendered so it covers the first paint. CSS only shows it when JavaScript
@@ -16,8 +16,6 @@ export function Preloader() {
           <span className="loader-check"><Icon name="check" size={22} /></span>
         </div>
         <p className="loader-meta"><span>Unlocking vault</span><span data-loader-count>000</span></p>
-        <p className="loader-corner loader-corner--left">Kupass {release.version}</p>
-        <p className="loader-corner loader-corner--right">AES-GCM · on device</p>
       </div>
     </div>
   );

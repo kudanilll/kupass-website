@@ -37,8 +37,22 @@ export type IconName = keyof typeof icons;
 export function Icon({ name, className, size = 20 }: { name: IconName; className?: string; size?: number }) {
   return (
     <svg aria-hidden="true" className={className} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <path d={icons[name]} />
+      {/* pathLength lets CSS redraw any icon with one dash value (the bento hover). */}
+      <path d={icons[name]} pathLength={100} />
     </svg>
+  );
+}
+
+// Which way each icon travels when it rolls out.
+const rollDirection: Partial<Record<IconName, string>> = { arrow: "right", external: "up-right" };
+
+/** Two copies of an icon: on hover the first slides out and the second slides in from the other side. */
+export function RollIcon({ name, size }: { name: IconName; size?: number }) {
+  return (
+    <span className="roll-icon" data-dir={rollDirection[name] ?? "down"}>
+      <Icon name={name} size={size} />
+      <Icon name={name} size={size} />
+    </span>
   );
 }
 
@@ -57,10 +71,10 @@ export function FillButton({ href, children, icon = "download", tone = "light", 
   href: string; children: ReactNode; icon?: IconName; tone?: "light" | "deep"; className?: string;
 }) {
   return (
-    <a className={`btn btn--${tone} ${className}`} href={href} data-fill data-icon={icon}>
+    <a className={`btn btn--${tone} ${className}`} href={href} data-fill>
       <span className="btn__fill" aria-hidden="true" />
       <span className="btn__label">{children}</span>
-      <span className="btn__icon"><Icon name={icon} /></span>
+      <span className="btn__icon"><RollIcon name={icon} /></span>
     </a>
   );
 }
