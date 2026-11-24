@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -42,9 +39,10 @@ function normalizeShapeUVs(
 
 function createBackGlassTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 2240;
+  canvas.width = 384;
+  canvas.height = 840;
   const ctx = canvas.getContext("2d")!;
+  const scale = canvas.width / 1024;
 
   // Frosted sage glass, matching the reference's pale green finish.
   const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
@@ -58,19 +56,19 @@ function createBackGlassTexture(): THREE.CanvasTexture {
   const cx = canvas.width / 2;
   const cy = canvas.height * 0.53;
   ctx.save();
-  const emblem = ctx.createLinearGradient(cx - 80, cy - 80, cx + 80, cy + 80);
+  const emblem = ctx.createLinearGradient(cx - 80 * scale, cy - 80 * scale, cx + 80 * scale, cy + 80 * scale);
   emblem.addColorStop(0, "#f4f6df");
   emblem.addColorStop(0.5, "#e2e7cd");
   emblem.addColorStop(1, "#7e8972");
   ctx.strokeStyle = emblem;
-  ctx.lineWidth = 28;
+  ctx.lineWidth = 28 * scale;
   ctx.lineCap = "butt";
   ctx.beginPath();
-  ctx.arc(cx, cy, 82, 0, Math.PI * 1.78);
+  ctx.arc(cx, cy, 82 * scale, 0, Math.PI * 1.78);
   ctx.stroke();
 
   ctx.fillStyle = emblem;
-  ctx.fillRect(cx, cy - 10, 95, 28);
+  ctx.fillRect(cx, cy - 10 * scale, 95 * scale, 28 * scale);
   ctx.restore();
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -79,47 +77,44 @@ function createBackGlassTexture(): THREE.CanvasTexture {
   texture.needsUpdate = true;
   return texture;
 }
-export default function PixelPhoneCanvas() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [webglFailed, setWebglFailed] = useState(() => {
-    if (typeof document === "undefined") return false;
-    const probe = document.createElement("canvas");
-    return !(probe.getContext("webgl2") || probe.getContext("webgl"));
-  });
+export type PhoneScene = NonNullable<ReturnType<typeof createPhoneScene>>;
 
-  useEffect(() => {
-    if (webglFailed) return;
-    const container = containerRef.current;
-    if (!container) return;
+/**
+ * Builds the Pixel model once. The caller owns the clock: it poses `pivot`,
+ * then calls `render()`; nothing here runs a loop of its own.
+ */
+export function createPhoneScene({ onReady, onUnavailable }: { onReady: () => void; onUnavailable: () => void }) {
+    const canvasEl = document.createElement("canvas");
+    const context = canvasEl.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
+    if (!context) return null;
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
+        canvas: canvasEl,
+        context,
         antialias: true,
         alpha: true,
-        powerPreference: "high-performance",
       });
     } catch {
-      queueMicrotask(() => setWebglFailed(true));
-      return;
+      return null;
     }
+    let disposed = false;
+    let screenLoaded = false;
+    let readyReported = false;
     const disposables: Array<{ dispose: () => void }> = [];
     const track = <T extends { dispose: () => void }>(item: T): T => {
       disposables.push(item);
       return item;
     };
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.9;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.VSMShadowMap;
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
-    renderer.domElement.style.touchAction = "pan-y";
-    container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
 
@@ -138,19 +133,6 @@ export default function PixelPhoneCanvas() {
 
     const keyLight = new THREE.DirectionalLight(0xfff9ed, 1.65);
     keyLight.position.set(-1.5, 6.5, 6);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(512, 512);
-    keyLight.shadow.camera.left = -4;
-    keyLight.shadow.camera.right = 4;
-    keyLight.shadow.camera.top = 5;
-    keyLight.shadow.camera.bottom = -5;
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 20;
-    keyLight.shadow.normalBias = 0.006;
-    keyLight.shadow.bias = -0.0002;
-    keyLight.shadow.radius = 8;
-    keyLight.shadow.blurSamples = 12;
-    track(keyLight.shadow);
     scene.add(keyLight);
 
     const rimTop = new THREE.DirectionalLight(0xedf4e6, 0.7);
@@ -278,17 +260,26 @@ export default function PixelPhoneCanvas() {
     );
     normalizeShapeUVs(screenGeo, screenW, screenH);
 
-    const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
     const loader = new THREE.TextureLoader();
     const screenTex = track(
-      loader.load("/kupass-screen.png", (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.generateMipmaps = true;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.anisotropy = maxAniso;
-        tex.needsUpdate = true;
-      }),
+      loader.load(
+        "/kupass-screen.webp",
+        (tex) => {
+          if (disposed) return;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.generateMipmaps = true;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.anisotropy = maxAniso;
+          tex.needsUpdate = true;
+          screenLoaded = true;
+        },
+        undefined,
+        () => {
+          if (!disposed) onUnavailable();
+        },
+      ),
     );
     screenTex.colorSpace = THREE.SRGBColorSpace;
     screenTex.generateMipmaps = true;
@@ -510,178 +501,37 @@ export default function PixelPhoneCanvas() {
     tempSensor.position.set(-0.65, -0.1, visorZ - 0.003);
     visorGroup.add(tempSensor);
 
-    phoneModel.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.castShadow = true;
-        object.receiveShadow = true;
-      }
-    });
-    screenMesh.receiveShadow = false;
+    canvasEl.addEventListener("webglcontextlost", onUnavailable);
 
-    // Hero angle: readable screen with the polished side rail visible.
-    const baseTiltZ = -0.28;
-    const basePitchX = 0.08;
-    const baseHeroYaw = -0.22;
-    let currentYaw = baseHeroYaw;
-    let currentPitch = basePitchX;
-    let dragOffsetYaw = 0;
-    let dragOffsetPitch = 0;
-    let targetDragYaw = 0;
-    let targetDragPitch = 0;
-    let isDragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    let baseYOffset = 0;
-    phonePivot.rotation.set(currentPitch, currentYaw, baseTiltZ);
-
-    // Responsive sizing via ResizeObserver across full hero canvas (zero clipping)
-    const updateSize = () => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (w === 0 || h === 0) return;
-
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-
-      const phoneWorldH = 4.55;
-      const phoneWorldW = 2.95;
-      const targetHeightFraction = camera.aspect >= 1 ? 0.62 : 0.54;
-      const targetWidthFraction = 0.8;
-      const vFovRad = (camera.fov * Math.PI) / 180;
-      const desiredWorldH = phoneWorldH / targetHeightFraction;
-      const distH = desiredWorldH / 2 / Math.tan(vFovRad / 2);
-
-      const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * camera.aspect);
-      const desiredWorldW = phoneWorldW / targetWidthFraction;
-      const distW = desiredWorldW / 2 / Math.tan(hFovRad / 2);
-
-      camera.position.z = Math.max(distH, distW);
-      camera.updateProjectionMatrix();
-
-      const visibleWorldH = 2 * camera.position.z * Math.tan(vFovRad / 2);
-      baseYOffset = visibleWorldH * (camera.aspect >= 1 ? 0.045 : 0.03);
+    return {
+      canvas: canvasEl,
+      camera,
+      pivot: phonePivot,
+      bounce: greenBounce,
+      /** Model height in world units at scale 1. */
+      height: H,
+      setSize(width: number, height: number) {
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      },
+      render() {
+        if (disposed) return;
+        renderer.render(scene, camera);
+        if (screenLoaded && !readyReported) {
+          readyReported = true;
+          onReady();
+        }
+      },
+      clear() {
+        renderer.clear();
+      },
+      dispose() {
+        disposed = true;
+        canvasEl.removeEventListener("webglcontextlost", onUnavailable);
+        for (const item of disposables) item.dispose();
+        renderer.dispose();
+        canvasEl.remove();
+      },
     };
-
-    const resizeObserver = new ResizeObserver(updateSize);
-    resizeObserver.observe(container);
-    updateSize();
-
-    // Pointer drag orbit
-    const canvasEl = renderer.domElement;
-    const onPointerDown = (e: PointerEvent) => {
-      isDragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      canvasEl.setPointerCapture(e.pointerId);
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-
-      targetDragYaw += dx * 0.011;
-      targetDragPitch = THREE.MathUtils.clamp(
-        targetDragPitch + dy * 0.008,
-        -0.65,
-        0.65,
-      );
-    };
-
-    const onPointerUp = (e: PointerEvent) => {
-      if (!isDragging) return;
-      isDragging = false;
-      if (canvasEl.hasPointerCapture(e.pointerId)) {
-        canvasEl.releasePointerCapture(e.pointerId);
-      }
-    };
-
-    canvasEl.addEventListener("pointerdown", onPointerDown);
-    canvasEl.addEventListener("pointermove", onPointerMove);
-    canvasEl.addEventListener("pointerup", onPointerUp);
-    canvasEl.addEventListener("pointercancel", onPointerUp);
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const timer = track(new THREE.Timer());
-    timer.connect(document);
-    let rafId = 0;
-
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      timer.update();
-      const t = timer.getElapsed();
-      const swayYaw = reducedMotion ? 0 : Math.sin(t * 0.7) * 0.06;
-      const floatY = reducedMotion ? 0 : Math.sin(t * 1.35) * 0.075;
-      dragOffsetYaw = THREE.MathUtils.lerp(dragOffsetYaw, targetDragYaw, 0.12);
-      dragOffsetPitch = THREE.MathUtils.lerp(
-        dragOffsetPitch,
-        targetDragPitch,
-        0.12,
-      );
-
-      currentYaw = THREE.MathUtils.lerp(
-        currentYaw,
-        baseHeroYaw + dragOffsetYaw + swayYaw,
-        0.085,
-      );
-      currentPitch = THREE.MathUtils.lerp(
-        currentPitch,
-        basePitchX + dragOffsetPitch,
-        0.085,
-      );
-
-      phonePivot.rotation.set(currentPitch, currentYaw, baseTiltZ);
-      phonePivot.position.y = baseYOffset + floatY;
-
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-      canvasEl.removeEventListener("pointerdown", onPointerDown);
-      canvasEl.removeEventListener("pointermove", onPointerMove);
-      canvasEl.removeEventListener("pointerup", onPointerUp);
-      canvasEl.removeEventListener("pointercancel", onPointerUp);
-
-      for (const item of disposables) {
-        item.dispose();
-      }
-      renderer.dispose();
-      if (canvasEl.parentNode === container) {
-        container.removeChild(canvasEl);
-      }
-    };
-  }, [webglFailed]);
-
-  if (webglFailed) {
-    return (
-      <div className="flex h-full w-full items-center justify-center">
-        <div className="relative h-72 w-36 -rotate-12 rounded-4xl border-4 border-zinc-300 bg-zinc-100 p-3 shadow-2xl sm:h-88 sm:w-44">
-          <div className="mx-auto mt-6 flex h-10 w-28 items-center justify-around rounded-full bg-zinc-900 px-2.5 shadow-inner">
-            <span className="h-4 w-4 rounded-full bg-emerald-950 ring-2 ring-zinc-700" />
-            <span className="h-3.5 w-3.5 rounded-full bg-emerald-950 ring-2 ring-zinc-700" />
-            <span className="h-4 w-4 rounded-md bg-emerald-950 ring-2 ring-zinc-700" />
-          </div>
-          <div className="mt-20 text-center text-xs font-semibold tracking-wider text-zinc-400">
-            PIXEL 10 PRO
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      ref={containerRef}
-      role="img"
-      aria-label="Interactive 3D Google Pixel 10 Pro running Kupass password manager"
-      className="h-full w-full cursor-grab select-none active:cursor-grabbing"
-    />
-  );
 }

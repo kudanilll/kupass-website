@@ -1,95 +1,80 @@
 # Kupass Design System
 
-Design specification for the **Kupass** open-source password manager web experience, aligning the marketing surface with the Android/Pixel application UI.
+## Brief
 
----
+Official site for Kupass, a free, open-source, offline password manager for Android (beta). The site's job: show the app, earn trust with specific facts, and get the APK onto the visitor's phone. Audience: Android users who care about privacy, and developers who read the code. Facts come from the app repo (`README.md`, `SECURITY.md`, `CHANGELOG.md`); nothing is invented.
 
-## 1. Visual Direction
+## Concept card
 
-- **Brand Character**: Clean, daylight-first cryptographic clarity paired with energetic organic lime-green highlights.
-- **Canvas Strategy**: High-contrast `#ffffff` upper canvas for editorial display typography, transitioning smoothly into a luminous lower radial dome that anchors the primary action and product trust copy.
-- **Spatial Hierarchy**: Layered depth with the giant headline at `z-10`, an interactive full-viewport 3D hardware showcase at `z-20`, and elevated interactive controls at `z-30`.
+```
+Idea:        Your phone is the vault, so one phone carries the whole page.
+Metaphor:    A vault bolt. Things slide fast, then latch into place.
+Signature:   A single 3D Pixel travels with the scroll and docks into each section:
+             hero, the idea (shows its back), the bento cell, the device-boundary
+             diagram, the download panel. (phone-stage.tsx: one driver, DOM slots.)
+Emotion:     Calm certainty. Everything is here, and it is yours.
+Motion verb: latch. expo.out arrivals with a hard stop, no bounce, no wobble.
+Screenshot:  "Stay" and "secure" in giant green on either side of the tilted phone, over the grainy lime dome.
+```
 
----
+Genericness check: a generic answer would be a dark "cyber" page with padlocks and a matrix scramble. Changed to: daylight palette, one physical object that travels, a diagram of exactly what leaves the phone (two domain-only requests), and a loader that is a password field filling with dots.
 
-## 2. Color Tokens
+## Palette
 
-Defined in `app/globals.css` under Tailwind CSS v4 `@theme`:
+| Role | Value | Use |
+| --- | --- | --- |
+| Primary | `#008c45` | Hero type, large accents, signal dots |
+| Deep | `#004d25` | Ink, CTA fills, small text on light |
+| Mint | `#dffbc0` | Bento surfaces, hover glow, text on dark |
+| Lime | `#afec2c` | Download panel, focus ring, success state |
+| Surface | `#f7faee` | Ground, light text on dark |
+| Night | `#03200f` | Privacy section ground (Deep, darkened) |
 
-| Token                    | Hex       | Role                 | Usage                                                                         |
-| :----------------------- | :-------- | :------------------- | :---------------------------------------------------------------------------- |
-| `--color-kupass-primary` | `#008c45` | Primary Brand Green  | Hero display headline (`Stay secure`), CTA icon accent, primary badges        |
-| `--color-kupass-mint`    | `#dffbc0` | Soft Lime Surface    | Upper dome glow transition, button hover surface, pill badges, text selection |
-| `--color-kupass-lime`    | `#afec2c` | Electric Lime Accent | Mid-dome energy gradient, active focus rings, secondary tags, 3D bounce light |
-| `--color-kupass-deep`    | `#004d25` | Deep Forest Ink      | Primary body text, CTA button label, modal headings, bottom dome anchor       |
-| `--color-kupass-surface` | `#f7faee` | App Warm Off-White   | Mobile app canvas and secondary card surface                                  |
+Contrast: Deep on Surface 9.6:1, Deep on Lime 7.4:1, Surface on Night 16:1. Primary on Surface is only used at display sizes.
 
-### Contrast & Accessibility Rules
+## Type
 
-- **Display text on `#ffffff`**: `#008c45` meets WCAG AA for large bold display typography (`>= 3:1`, `4.46:1` actual).
-- **Small copy over the hero dome**: The lower core anchors into `#004d25` / `#006632` behind the `12px–14px` white caption (`#ffffff`) to maintain `> 5.5:1` legibility.
-- **Interactive buttons**: White pill CTA (`#ffffff`) uses `#004d25` label ink and `#008c45` icon fill (`> 9:1` contrast on label).
+- Google Sans Flex (variable, self-hosted WOFF2): display and body. Semibold (600) for every heading, never bold. Display tracking -0.05em to -0.035em, leading 0.95 to 1.1. Body 17px / 1.55.
+- Heming (self-hosted WOFF2): short labels, versions, counters. 12 to 13px, uppercase.
+- Tracking is tight everywhere: `--tight` (-0.025em) on body and labels, tighter on display sizes.
+- SplitText masks get padding (`.line-mask`, `.char-mask`) so descenders and overhangs are never clipped.
 
----
+## Grid, shape, motion
 
-## 3. Typography
+- Full width: no max-width container. 12 columns, gutter `clamp(12px, 1.6vw, 24px)`, side padding `--pad` = `clamp(16px, 3.2vw, 48px)`.
+- Radius: pills for anything you press, 28px for surfaces, 14px for chips.
+- No hairlines or outline borders. Separate things with space and filled surfaces (white, mint, translucent mint on dark). The only lines are the privacy diagram and link underlines.
+- Eases: `expo.out` for arrivals, `power4.inOut` for the loader doors, `none` for scrubs. Big things 1 to 1.4s, small things 0.3 to 0.6s, stagger 30 to 80ms.
+- One clock: Lenis and the phone driver run on `gsap.ticker`. No scroll listeners.
+- Idle state: the phone floats and follows the pointer slightly; the privacy orbit turns; the clipboard ring counts down. All stop under reduced motion.
+- Micro-interactions, one per role: primary buttons flood with a fill from the pointer's side and the icon travels; nav links draw an underline; bento cards tilt toward the pointer with a glare; inline links keep an underline that rises; FAQ icons turn into a cross.
 
-Configured via `next/font/local` in `common/font.ts` and exposed to Tailwind v4 via CSS variables:
+## Sections
 
-| Role                          | Font Family      | Variable                  | Weight Range | Usage                                               |
-| :---------------------------- | :--------------- | :------------------------ | :----------- | :-------------------------------------------------- |
-| Primary Sans (`--font-sans`)  | Google Sans Flex | `--font-google-sans-flex` | `100–900`    | Display headlines, CTA buttons, modal UI, body copy |
-| Security Mono (`--font-mono`) | Heming           | `--font-heming`           | `100–900`    | Vault headings, keys, TOTP/code identifiers         |
+```
+HERO        [brand]      [features privacy faq]      [download]
+            STAY        (phone)        SECURE      (mobile: stacked)
+            meta                [Download APK]            scroll
+IDEA        ■ why kupass                           |  phone (back)
+            Big statement, words light up on scroll |
+            45 s | 3.7 MB | 0
+BENTO       h2 left                    p right
+            [ dock: phone 2x2 ][ encryption 2x1   ]
+            [                 ][ unlock ][ 45 s  ]
+            [ backup 2x1      ][ import ][ shield]
+            [ offline ][ vault/brankas ][ open source 2x1 ]
+PRIVACY     night ground expands from a card to full bleed
+            h2 + copy  |  device boundary ring, phone in the middle,
+                       |  two outgoing lines with domain-only packets
+DOWNLOAD    lime panel: headline, CTA, SHA-256 check | phone lands
+FAQ         h2 left | details list right
+FOOTER      giant wordmark, project links
+```
 
-### Hero Type Scale
+## Performance and fallbacks
 
-- **Hero Headline (`h1`)**: `clamp(3.35rem, 15vw, 12.5rem)`, `font-weight: 700`, `line-height: 0.9`, `letter-spacing: -0.045em`, single-line (`whitespace-nowrap`).
-- **CTA Label**: `16px` (`text-base`) on mobile scaling to `18px` (`sm:text-lg`), `font-weight: 600`.
-- **Trust Caption**: `12px` (`text-xs`) on mobile scaling to `14px` (`sm:text-sm`), `max-width: 28rem` (`max-w-md`).
-
----
-
-## 4. Surfaces, Gradients & Elevation
-
-### Luminous Security Dome
-
-Built with a full-bleed (`inset-0`) multi-stop eased radial gradient plus a soft-blurred deep core so there is zero seam, clipping boundary, or perceptual brightness ridge between `#004d25`, `#008c45`, `#afec2c`, and `#dffbc0`:
-
-1. **Unified Multi-Stop Luminous Field** (`inset-0`):
-   `radial-gradient(125% 60% at 50% 106%, #004d25 0%, #006b34 11%, #008c45 23%, #26a73e 34%, #5dc736 44%, #8ce030 53%, #afec2c 61%, #cbf57a 70%, #dffbc0 79%, rgba(223, 251, 192, 0.45) 87%, rgba(255, 255, 255, 0) 96%)`
-2. **Soft-Blurred Anchor Glow** (`blur-3xl`, `-bottom-16`, `h-[38%] w-[115%]`):
-   `radial-gradient(closest-side, #004d25 0%, rgba(0, 140, 69, 0.72) 55%, rgba(0, 140, 69, 0) 100%)`
-3. **Tactile Film-Grain Noise Overlay** (`inset-0 z-[1] opacity-[0.30] mix-blend-soft-light`):
-   Tiled `160×160` inline SVG `feTurbulence` (`fractalNoise`, `baseFrequency=0.82`, `numOctaves=3`, `stitchTiles=stitch`) that eliminates radial gradient banding and adds organic matte texture over the dome with zero network or animation overhead.
-
-### Elevation & Shadows
-
-- **Primary Pill CTA**: `shadow-[0_14px_38px_-10px_rgba(0,77,37,0.42)]` with subtle scale micro-interaction (`hover:scale-[1.025]`, `active:scale-[0.985]`).
-- **Download Dialog**: `rounded-3xl`, `border-[#dffbc0]`, backdrop `bg-[#004d25]/55 backdrop-blur-sm`.
-
----
-
-## 5. Iconography
-
-- **Icon Family**: Cupertino Icons (`framework7-icons` vector paths), rendered as inline `<svg>` with `aria-hidden="true"` for zero extra font requests and exact color control.
-- **Primary Download CTA**: `arrow_down_to_line` (`20×20px`, `text-[#008c45]`).
-- **Dialog Dismiss**: `xmark` (`20×20px`, inherits muted zinc / `#004d25` hover state).
-
----
-
-## 6. 3D Hardware Showcase (`PixelPhoneCanvas`)
-
-Implemented in `app/components/pixel-phone-canvas.tsx` with Three.js and dynamically imported (`ssr: false`) for optimal initial bundle weight:
-
-- **Hardware Model**: Google Pixel 10 Pro proportions (`1.94 × 4.18` unit aspect), brushed titanium frame, right-rail power/volume buttons, bottom USB-C/speaker cutouts, frosted back glass, and detached floating camera pill visor.
-- **Display Material**: Uses `public/kupass-screen.png` with `SRGBColorSpace`, `generateMipmaps: true`, `LinearMipmapLinearFilter`, `anisotropy` up to `8`, and `toneMapped: false` on `MeshPhysicalMaterial` (`color: 0x000000`, `emissiveMap`) so light-mode `#f7faee` UI elements stay sharp and unclipped by ACES tone mapping.
-- **Lighting**: Studio `RoomEnvironment` PMREM + `#dffbc0` top rim light + `#afec2c` lower bounce light matching the hero dome.
-- **Camera & Framing**: Full-hero `absolute inset-0 z-20` canvas with `ResizeObserver` sizing (`targetHeightFraction`: `0.62` landscape, `0.54` portrait) so idle floating bobbing (`±0.075`) and 360° pointer dragging never clip against container edges.
-- **Motion & Fallbacks**: Respects `prefers-reduced-motion: reduce` (disables idle float/sway) and falls back to a styled hardware card when WebGL is unavailable.
-
----
-
-## 7. Layout & Responsiveness
-
-- **Viewport Lock**: Hero section uses `h-dvh min-h-[600px] overflow-hidden` so headline, 3D Pixel 10 Pro, CTA button, and 2-line caption remain cleanly framed above the fold from `390×844` mobile through `1280×720+` desktop with `overflow-x: 0`.
-- **Keyboard & Dialog Accessibility**: Download modal exposes `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus rings (`#afec2c` / `#008c45`), backdrop dismiss, and `Escape` key closing.
+- Three.js loads only on desktops with a fine pointer, no reduced motion and no Save-Data. Everyone else gets the real WebP screenshot in a CSS phone frame in each slot, tilted with cheap CSS 3D on scroll.
+- On 3D desktops the screenshots stay hidden from first paint (`html.gl-wait`); the 3D phone flies in once both the hero is showing and the scene is drawn, so the two never appear together. If the scene fails, the screenshots come back.
+- The canvas renders the phone at most at DPR 1.5, only while a slot is near the viewport.
+- The loader reflects real work: fonts, the hero screenshot, and the 3D scene on eligible desktops. It is capped at 2.2s of progress and skipped on repeat visits in the same session and under reduced motion. Without JavaScript it never shows.
+- The scrollbar is hidden; wheel, touch, keyboard and anchor navigation still work.
