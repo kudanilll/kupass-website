@@ -1,0 +1,20 @@
+#!/bin/sh
+# Every pushed commit must be signed (Q-GIT-5): Git reports %G? as N for an unsigned commit and B for a bad signature.
+# Then the full check before anything reaches GitHub: lint, production build, then the Playwright tests against it.
+zero=0000000000000000000000000000000000000000
+pushed=0
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  pushed=1
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
+  # shellcheck disable=SC2086
+  unsigned=$(git log --format='%G? %h %s' $range | grep -E '^[NB] ')
+  if [ -n "$unsigned" ]; then
+    echo "pre-push: these commits are not signed. Set up commit signing and re-sign them (Q-GIT-5):" >&2
+    echo "$unsigned" >&2
+    exit 1
+  fi
+done
+# A push that only deletes branches or tags has nothing to check.
+[ "$pushed" = 1 ] || exit 0
+bun run lint && bun run build && bun run test:e2e

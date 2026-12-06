@@ -1,0 +1,20 @@
+#!/bin/sh
+# Rejects commit messages that are not semantic commits (Q-GIT-3) or lack a Signed-off-by trailer (Q-GIT-5).
+# Commit with `git commit -s`. Git's own merge, revert, reapply, fixup, squash and amend summaries pass the semantic check.
+first=$(grep -v '^#' "$1" | grep -m 1 .)
+case "$first" in
+  "Merge "*) exit 0 ;;
+esac
+if ! grep -v '^#' "$1" | grep -q '^Signed-off-by: .\+ <.\+>'; then
+  echo "commit-msg: no Signed-off-by trailer. Commit with git commit -s (Q-GIT-5)." >&2
+  exit 1
+fi
+case "$first" in
+  "Revert "* | "Reapply "* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;;
+esac
+if printf '%s\n' "$first" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [^ ].*'; then
+  exit 0
+fi
+echo "commit-msg: \"$first\" is not a semantic commit." >&2
+echo "Use <type>(<optional-scope>): <summary in English>, with type one of feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert." >&2
+exit 1

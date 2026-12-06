@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Kupass</title>
   <rect width="32" height="32" rx="9" fill="#004d25"/>
   <path fill="#dffbc0" d="M10 12h4v2h3v-2h4v2h3v4h-3v2h-4v-2h-3v2h-4v-2H8v-4h2z"/>
   <path d="M11.5 15.8h1" stroke="#004d25" stroke-width="2" stroke-linecap="round"/>
