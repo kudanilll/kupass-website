@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kupass website
 
-## Getting Started
+The official site for [Kupass](https://github.com/kudanilll/kupass), a free, open-source offline password manager for Android.
 
-First, run the development server:
+## Local development
+
+Use Bun 1.4.5 and Node.js 26.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Routes live in `src/app/`, shared fonts and styles in `src/common/`, and the interface and motion in `src/components/`. Edit `src/data/site.ts` to update the APK and checksum links.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+bun run lint
+bun run build
+bunx playwright install chromium
+bun run test:e2e
+```
 
-## Learn More
+Playwright runs the production build in desktop and mobile Chromium. GitHub Actions also runs Lighthouse and checks the Docker image. To enable the optional repository hooks, use `git config core.hooksPath .githooks`. On Unix, mark them executable with `chmod +x .githooks/*` if needed.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Use the Next.js preset on Vercel. The canonical URL defaults to the Vercel production URL. Set `NEXT_PUBLIC_SITE_URL` at build time to override it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For self-hosting, pass the public URL to the Docker build so canonical metadata, the sitemap and robots.txt point to the deployed site.
 
-## Deploy on Vercel
+```bash
+docker build --build-arg NEXT_PUBLIC_SITE_URL=https://your-domain.example -t kupass-website .
+docker run --rm -p 3000:3000 kupass-website
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Based on the [Nielcode Next.js boilerplate v0.5.0](https://github.com/nielcode-id/boilerplate/tree/5f79feb4dd4b54820391c5e5aed9ca9fab363f56). See [RULES.md](RULES.md) for Kupass conventions.

@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    # Semantic PR titles and commits (Q-GIT-3), such as "build(deps): bump x from 1.0 to 1.1".
+    commit-message:
+      prefix: build
+      include: scope
+    schedule:
+      interval: weekly
+    groups:
+      # One PR for all minor and patch bumps; major bumps still get their own PR.
+      dependencies:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    # Semantic PR titles and commits (Q-GIT-3), such as "ci(deps): bump x from 1.0 to 1.1".
+    commit-message:
+      prefix: ci
+      include: scope
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    # Semantic PR titles and commits (Q-GIT-3), such as "build(deps): bump x from 1.0 to 1.1".
+    commit-message:
+      prefix: build
+      include: scope
+    schedule:
+      interval: weekly

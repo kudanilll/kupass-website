@@ -1,0 +1,14 @@
+.git
+.github
+.next
+node_modules
+.env*
+.vercel
+.playwright-mcp
+.lighthouseci
+playwright-report
+test-results
+Dockerfile
+.dockerignore
+npm-debug.log*
+*.tsbuildinfo

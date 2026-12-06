@@ -1,0 +1,16 @@
+#!/bin/sh
+# Biome fixes the staged files (formatting, import order, safe lint fixes) and the fixes go into this commit.
+# Anything it can't fix stops the commit. Paths travel NUL-separated and literal, so spaces and [brackets] are safe.
+export GIT_LITERAL_PATHSPECS=1
+staged() { git diff --cached --name-only -z --diff-filter=ACMR; }
+
+[ -n "$(git diff --cached --name-only --diff-filter=ACMR)" ] || exit 0
+
+# Restaging a file that also has unstaged edits would commit those edits too, so then only check.
+if ! staged | xargs -0 git diff --quiet --; then
+  echo "pre-commit: some staged files also have unstaged edits, so Biome only checks them." >&2
+  exec bunx biome check --staged --no-errors-on-unmatched
+fi
+
+bunx biome check --write --staged --no-errors-on-unmatched || exit 1
+staged | git add --pathspec-from-file=- --pathspec-file-nul
