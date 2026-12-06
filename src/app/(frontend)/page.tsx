@@ -12,17 +12,9 @@ import {
   PhoneSlot,
   RollIcon,
 } from "@/components/ui/site-ui";
-import { project, release } from "@/data/site";
+import { campaign, cipherRows, project, release } from "@/data/site";
 
 const security = `${project}/blob/master/SECURITY.md`;
-
-// Demo entry shown in the encryption card; the ciphertext is illustrative.
-const cipherRows = [
-  { label: "Site", plain: "github.com", cipher: "q9Fv+2LxTa0=" },
-  { label: "Username", plain: "ana@hey.com", cipher: "Zk3pW8sQ1rUy" },
-  { label: "Password", plain: "correct-horse-42", cipher: "mE7/aK0tVb4N2w==" },
-  { label: "Note", plain: "2FA codes in drawer", cipher: "R1cX9oPq+JdL3sT0" },
-];
 
 const stays = ["Passwords", "Usernames", "Notes", "Full URLs", "Vault key"];
 
@@ -110,7 +102,7 @@ export default function Home() {
           aria-label="Kupass, back to top"
         >
           <KupassMark size={26} />
-          <span>kupass</span>
+          <span>{campaign.wordmark}</span>
         </a>
         <nav className="nav pill" aria-label="Sections" data-intro>
           <a href="#features" data-nav>
@@ -136,7 +128,7 @@ export default function Home() {
       </header>
 
       <main id="main" tabIndex={-1}>
-        <HeroSection release={release} />
+        <HeroSection copy={campaign} release={release} />
 
         <section className="idea" id="idea" aria-labelledby="idea-title">
           <div className="shell idea-grid">
@@ -244,7 +236,7 @@ export default function Home() {
             </article>
 
             <article className="cell cell--clip" data-cell>
-              <div className="card card--lime">
+              <div className="card card--mint">
                 <div className="art clip-art" aria-hidden="true">
                   <svg aria-hidden="true" viewBox="0 0 120 120">
                     <circle cx="60" cy="60" r="52" className="ring-bg" />

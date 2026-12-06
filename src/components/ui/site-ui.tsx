@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { brandColors } from "@/common/brand";
 import Image from "next/image";
 
 const icons = {
@@ -72,21 +73,22 @@ export function KupassMark({ size = 32 }: { size?: number }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 32 32"
+      viewBox="0 0 104 104"
       width={size}
       height={size}
       className="mark"
     >
-      <rect width="32" height="32" rx="9" fill="currentColor" />
+      <rect width="104" height="104" rx="29.25" fill={brandColors.deep} />
       <path
-        d="M10 12h4v2h3v-2h4v2h3v4h-3v2h-4v-2h-3v2h-4v-2H8v-4h2z"
-        fill="var(--mark-cutout, #f7faee)"
+        d="M32.5 39H45.5V45.5H55.25V39H68.25V45.5H78V58.5H68.25V65H55.25V58.5H45.5V65H32.5V58.5H26V45.5H32.5Z"
+        fill={brandColors.mint}
       />
-      <path
-        d="M11.5 15.8h1"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
+      <ellipse
+        cx="38.975"
+        cy="51.35"
+        rx="4.875"
+        ry="3.25"
+        fill={brandColors.deep}
       />
     </svg>
   );
