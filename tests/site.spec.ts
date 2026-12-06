@@ -9,7 +9,7 @@ test("runs the Kupass intro once and loads the phone preview", async ({
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    /Stay secure with Kupass/,
+    /stay secure with Kupass/,
   );
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("kp-intro")), {
@@ -36,6 +36,13 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
   await expect(page.locator("html")).toHaveClass(/\brm\b/);
   await expect(page.locator("#loader")).toBeHidden();
   await expect(page.locator("[data-hero-shot]")).toBeVisible();
+  await expect(
+    page.getByText("your vault never leaves your phone", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".brand .mark")).toHaveAttribute(
+    "viewBox",
+    "0 0 104 104",
+  );
   await expect(
     page.getByRole("link", { name: "Download APK" }),
   ).toHaveAttribute(

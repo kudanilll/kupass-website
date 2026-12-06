@@ -398,6 +398,7 @@ function scrollScenes() {
   // The idea: words light up as you read.
   const idea = document.querySelector<HTMLElement>(".idea-text");
   if (idea) {
+    const colors = getComputedStyle(idea);
     const split = new SplitText(idea, {
       type: "words",
       wordsClass: "w",
@@ -405,9 +406,9 @@ function scrollScenes() {
     });
     gsap.fromTo(
       split.words,
-      { opacity: 0.16 },
+      { color: colors.getPropertyValue("--primary").trim() },
       {
-        opacity: 1,
+        color: colors.getPropertyValue("--deep").trim(),
         stagger: 0.1,
         ease: "none",
         scrollTrigger: {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FillButton, KupassMark } from "@/components/ui/site-ui";
+import { campaign } from "@/data/site";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Page not found · Kupass" };
@@ -7,10 +8,9 @@ export const metadata: Metadata = { title: "Page not found · Kupass" };
 export default function NotFound() {
   return (
     <main className="not-found" id="main">
-      <div className="hero-dome" aria-hidden="true" />
       <Link className="brand pill" href="/" transitionTypes={["page"]}>
         <KupassMark size={26} />
-        <span>kupass</span>
+        <span>{campaign.wordmark}</span>
       </Link>
       <p className="not-found-code" aria-hidden="true">
         404
