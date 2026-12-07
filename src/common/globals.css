@@ -367,7 +367,7 @@ h4 {
   border-radius: 12.4% / 5.8%;
   background: #070b09;
 }
-html:is(.gl-wait, .gl-on) .phone-slot .phone {
+html.gl-on:not([data-hero-intro="fallback"]) .phone-slot .phone {
   visibility: hidden;
 }
 .phone-stage {
@@ -376,9 +376,8 @@ html:is(.gl-wait, .gl-on) .phone-slot .phone {
   z-index: 30;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.7s var(--ease);
 }
-html.gl-on .phone-stage {
+html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   opacity: 1;
 }
 .phone-stage canvas {
@@ -438,6 +437,40 @@ html.gl-on .phone-stage {
 }
 .hero-word {
   display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hero-intro] {
+    overflow: hidden;
+  }
+  html[data-hero-intro="loading"]
+    :is(.hero-dome, .phone-slot--hero .phone, [data-intro]) {
+    visibility: hidden;
+  }
+  html[data-hero-intro="loading"] .hero-words {
+    --intro-fill: 0%;
+    --intro-ink: color-mix(in srgb, var(--deep) 60%, var(--surface));
+    position: fixed;
+    inset: 0;
+    width: max-content;
+    height: max-content;
+    margin: auto;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.16em;
+    font-size: min(17vw, 100%);
+    color: var(--intro-ink);
+  }
+  @supports (background-clip: text) {
+    html[data-hero-intro="loading"] .hero-words {
+      background: linear-gradient(
+        90deg,
+        var(--deep) var(--intro-fill),
+        var(--intro-ink) var(--intro-fill)
+      );
+      background-clip: text;
+      color: transparent;
+    }
+  }
 }
 .phone-slot--hero {
   --h: var(--hero-phone-height);
@@ -1203,8 +1236,10 @@ html.gl-on .phone-stage {
   stroke-dasharray: 100;
   transition: stroke-dashoffset 1.1s var(--ease) calc(0.25s + var(--i) * 0.09s);
 }
-html.intro-ready:not(.rm) .ledger-stays:not(.is-locked) .stay-lock path {
-  stroke-dashoffset: 100;
+@media (prefers-reduced-motion: no-preference) {
+  html.intro-ready .ledger-stays:not(.is-locked) .stay-lock path {
+    stroke-dashoffset: 100;
+  }
 }
 .ledger-leaves ul {
   display: grid;
@@ -1574,115 +1609,6 @@ html.intro-ready:not(.rm) .ledger-stays:not(.is-locked) .stay-lock path {
 .not-found p:not(.not-found-code) {
   max-width: 40ch;
   color: var(--muted);
-}
-
-/* ---------- Loader ---------- */
-#loader {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-}
-html.js:not(.seen):not(.rm) #loader {
-  display: block;
-}
-html.js:not(.intro-ready) #loader {
-  animation: hide-late 0s 8s forwards;
-}
-@keyframes hide-late {
-  to {
-    visibility: hidden;
-  }
-}
-.loader-door {
-  position: absolute;
-  inset-inline: 0;
-  height: 50.5%;
-  background: var(--surface);
-}
-.loader-door--top {
-  top: 0;
-}
-.loader-door--bottom {
-  bottom: 0;
-}
-.loader-ui {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 26px;
-  color: var(--deep);
-}
-.loader-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 68px;
-  padding-inline: 28px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 24px 50px -24px rgb(0 77 37 / 0.35);
-  transition: box-shadow 0.4s var(--ease);
-}
-.loader-field.is-open {
-  box-shadow:
-    inset 0 0 0 2px var(--lime),
-    0 24px 50px -24px rgb(0 77 37 / 0.35);
-}
-.loader-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--deep);
-  scale: 0.35;
-  opacity: 0.2;
-  transition:
-    scale 0.4s var(--ease),
-    opacity 0.3s;
-}
-.loader-dot.on {
-  scale: 1;
-  opacity: 1;
-}
-.loader-check {
-  position: absolute;
-  left: calc(50% - 22px);
-  top: calc(50% - 22px);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--lime);
-  transform: scale(0);
-}
-.loader-meta {
-  display: flex;
-  gap: 18px;
-  font: 500 14px / 1 var(--font-label);
-  letter-spacing: var(--tight);
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.loader-meta [data-loader-count] {
-  min-width: 3ch;
-  color: var(--deep);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Repeat visits skip the loader: hide intro targets until motion.tsx sets their start states. */
-html.js.seen:not(.rm):not(.intro-ready)
-  :is([data-intro], .hero-words, .phone-slot--hero .phone) {
-  opacity: 0;
-  animation: show-late 0s 3s forwards;
-}
-@keyframes show-late {
-  to {
-    opacity: 1;
-  }
 }
 
 /* ---------- Responsive ---------- */

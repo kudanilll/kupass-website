@@ -1,8 +1,8 @@
 "use client";
 
 import type { PhoneScene } from "@/components/motion/pixel-phone-canvas";
+import { GL_QUERY } from "@/common/site";
 import {
-  cuePhone,
   glEligible,
   phoneIntro,
   settleGl,
@@ -102,7 +102,7 @@ function drive(phone: PhoneScene) {
         arc * 0.3 +
         look.y * 0.22 +
         Math.sin(time * 0.7) * 0.02,
-      mix(a.pose[1], b.pose[1], t) + look.x * 0.38 - (1 - k) * Math.PI * 1.6,
+      mix(a.pose[1], b.pose[1], t) + look.x * 0.38 - (1 - k) * Math.PI * 0.65,
       mix(a.pose[2], b.pose[2], t) * (0.4 + 0.6 * k),
     );
     phone.bounce.position.set(x + 0.2 * scale, y - 3.2 * scale, 1.8);
@@ -138,53 +138,48 @@ export function PhoneStage() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (!glEligible()) {
-      root.classList.remove("gl-wait");
-      settleGl(false);
-      return;
-    }
-    let alive = true;
-    let stop = () => {};
-    let phone: PhoneScene | null = null;
-    // Without 3D, the screenshot phones come back.
-    const fail = () => {
-      root.classList.remove("gl-on", "gl-wait");
-      settleGl(false);
-      stop();
-      phone?.dispose();
-      phone = null;
-    };
-    // The screenshot stays if the scene isn't drawn in time.
-    const deadline = window.setTimeout(() => {
-      if (!root.classList.contains("gl-on")) fail();
-    }, 9000);
-
-    import("@/components/motion/pixel-phone-canvas").then(
-      ({ createPhoneScene }) => {
+    const media = gsap.matchMedia();
+    media.add(GL_QUERY, () => {
+      if (!glEligible()) return;
+      let alive = true;
+      let stop = () => {};
+      let phone: PhoneScene | null = null;
+      const dispose = () => {
+        alive = false;
+        window.clearTimeout(deadline);
+        root.classList.remove("gl-on");
+        stop();
+        phone?.dispose();
+        phone = null;
+      };
+      const fail = () => {
         if (!alive) return;
-        phone = createPhoneScene({
-          onReady: () => {
-            window.clearTimeout(deadline);
-            root.classList.add("gl-on");
-            settleGl(true);
-            cuePhone("gl");
-          },
-          onUnavailable: fail,
-        });
-        if (!phone) return fail();
-        host.current?.appendChild(phone.canvas);
-        stop = drive(phone);
-      },
-      fail,
-    );
+        dispose();
+        settleGl(false);
+      };
+      const deadline = window.setTimeout(fail, 9000);
 
-    return () => {
-      alive = false;
-      window.clearTimeout(deadline);
-      stop();
-      phone?.dispose();
-      root.classList.remove("gl-on");
-    };
+      import("@/components/motion/pixel-phone-canvas").then(
+        ({ createPhoneScene }) => {
+          if (!alive) return;
+          phone = createPhoneScene({
+            onReady: () => {
+              window.clearTimeout(deadline);
+              root.classList.add("gl-on");
+              settleGl(true);
+            },
+            onUnavailable: fail,
+          });
+          if (!phone) return fail();
+          host.current?.appendChild(phone.canvas);
+          stop = drive(phone);
+        },
+        fail,
+      );
+
+      return dispose;
+    });
+    return () => media.revert();
   }, []);
 
   return <div ref={host} className="phone-stage" aria-hidden="true" />;

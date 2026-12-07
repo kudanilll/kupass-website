@@ -1,13 +1,63 @@
 import { expect, test } from "@playwright/test";
 
-test("runs the Kupass intro once and loads the phone preview", async ({
+test("fills the centered hero words once before revealing the phone and actions", async ({
   page,
 }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  const response = await page.goto("/");
-  expect(response?.status()).toBe(200);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+    });
+    new MutationObserver(() => {
+      const root = document.documentElement;
+      const phase = root.dataset.heroIntro;
+      if (!phase) return;
+      const stages = root.dataset.testIntroStages?.split(",") ?? [];
+      stages.push(phase);
+      root.dataset.testIntroStages = stages.join(",");
+      if (phase === "fallback") {
+        const dome = document.querySelector(".hero-dome");
+        const action = document.querySelector(".hero-cta");
+        if (dome && action) {
+          root.dataset.testPhoneReveal = `${getComputedStyle(dome).opacity},${getComputedStyle(action).opacity}`;
+        }
+      }
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-hero-intro"],
+    });
+  });
+
+  const scripts = Promise.withResolvers<void>();
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    if (route.request().resourceType() === "script") await scripts.promise;
+    await route.continue();
+  });
+
+  const root = page.locator("html");
+  const title = page.locator(".hero-words");
+  try {
+    const response = await page.goto("/", { waitUntil: "commit" });
+    expect(response?.status()).toBe(200);
+    await expect(root).toHaveAttribute("data-hero-intro", "loading");
+    await expect(title).toHaveCSS("position", "fixed");
+    await expect(page.locator(".hero-cta")).toBeHidden();
+    await expect(page.locator(".hero-dome")).toBeHidden();
+    const isCentered = await title.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return (
+        Math.abs(box.left + box.width / 2 - innerWidth / 2) < 2 &&
+        Math.abs(box.top + box.height / 2 - innerHeight / 2) < 2
+      );
+    });
+    expect(isCentered).toBe(true);
+  } finally {
+    scripts.resolve();
+  }
+
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     /stay secure with Kupass/,
   );
@@ -16,15 +66,23 @@ test("runs the Kupass intro once and loads the phone preview", async ({
       timeout: 10_000,
     })
     .toBe("1");
-  await expect(page.locator("#loader")).toBeHidden();
+  await expect(root).not.toHaveAttribute("data-hero-intro", /.+/);
+  await expect(root).toHaveAttribute(
+    "data-test-intro-stages",
+    "loading,opening,fallback",
+  );
+  await expect(root).toHaveAttribute("data-test-phone-reveal", "1,0");
+  await expect(
+    page.getByRole("link", { name: "Download Kupass" }),
+  ).toBeVisible();
   await expect(page.locator("[data-hero-shot]")).toHaveJSProperty(
     "naturalWidth",
     640,
   );
 
   await page.reload();
-  await expect(page.locator("html")).toHaveClass(/\bseen\b/);
-  await expect(page.locator("#loader")).toBeHidden();
+  await expect(root).not.toHaveAttribute("data-hero-intro", /.+/);
+  await expect(root).not.toHaveAttribute("data-test-intro-stages", /.+/);
   expect(pageErrors).toEqual([]);
 });
 
@@ -33,8 +91,10 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveClass(/\brm\b/);
-  await expect(page.locator("#loader")).toBeHidden();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-hero-intro",
+    /.+/,
+  );
   await expect(page.locator("[data-hero-shot]")).toBeVisible();
   await expect(
     page.getByText("your vault never leaves your phone", { exact: true }),

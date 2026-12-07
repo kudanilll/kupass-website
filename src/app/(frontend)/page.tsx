@@ -3,7 +3,6 @@ import { siteUrl } from "@/common/site";
 import { Motion } from "@/components/motion/motion";
 import { PhoneStage } from "@/components/motion/phone-stage";
 import { HeroSection } from "@/components/sections/hero-section";
-import { Preloader } from "@/components/sections/preloader";
 import { CopyButton, ThemeCard } from "@/components/ui/interactive";
 import {
   FillButton,
@@ -93,7 +92,6 @@ export default function Home() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Preloader />
       <header className="site-header">
         <a
           className="brand pill"
