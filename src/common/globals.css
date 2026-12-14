@@ -1579,11 +1579,6 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   overflow: clip;
   text-align: center;
 }
-.not-found .brand {
-  position: absolute;
-  top: 16px;
-  left: var(--pad);
-}
 .not-found-code {
   font-size: clamp(8rem, 30vw, 22rem);
   font-weight: 600;

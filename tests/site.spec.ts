@@ -200,6 +200,9 @@ test("serves canonical metadata, the share image and the branded 404", async ({
   expect(home?.headers()["x-content-type-options"]).toBe("nosniff");
   expect(home?.headers()["x-powered-by"]).toBeUndefined();
   await expect(page).toHaveTitle(/Kupass: the offline password manager/);
+  const navbarButtonColor = await page
+    .locator(".header-cta a")
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
 
   const canonical = await page
     .locator('link[rel="canonical"]')
@@ -228,6 +231,11 @@ test("serves canonical metadata, the share image and the branded 404", async ({
   const missing = await page.goto("/missing-kupass-page");
   expect(missing?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "This page isn't in the vault.",
+    "This page isn't in the vault",
   );
+  await expect(page.locator(".brand")).toHaveCount(0);
+  const back = page.getByRole("link", { name: "Back to Kupass" });
+  await expect(back).toHaveAttribute("href", "/");
+  await expect(back).toHaveCSS("background-color", navbarButtonColor);
+  await expect(back).toHaveCSS("box-shadow", "none");
 });
