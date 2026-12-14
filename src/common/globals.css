@@ -289,6 +289,18 @@ h4 {
   font-weight: 400;
   letter-spacing: -0.05em;
 }
+.site-header .brand {
+  padding-inline: 0;
+  background: none;
+  backdrop-filter: none;
+  font-size: 21px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.site-header.over-dark .brand {
+  --focus-ink: var(--mint);
+  color: var(--mint);
+}
 .mark {
   flex: none;
 }
@@ -298,36 +310,20 @@ h4 {
   padding-inline: 6px;
 }
 .nav a {
-  position: relative;
   padding: 9px 15px;
   border-radius: 999px;
   font-size: 16px;
   font-weight: 600;
-  transition: background 0.4s var(--ease);
-}
-.nav a::after {
-  content: "";
-  position: absolute;
-  left: 15px;
-  right: 15px;
-  bottom: 7px;
-  height: 1.5px;
-  background: currentColor;
-  scale: 0 1;
-  transform-origin: right;
-  transition: scale 0.5s var(--ease);
+  transition: background-color 0.22s var(--ease);
 }
 @media (hover: hover) {
-  .nav a:hover::after {
-    scale: 1 1;
-    transform-origin: left;
+  .nav a:hover {
+    background-color: color-mix(in srgb, var(--mint) 65%, transparent);
   }
 }
-.nav a:focus-visible::after {
-  scale: 1 1;
-}
+.nav a:focus-visible,
 .nav a[aria-current] {
-  background: var(--mint);
+  background-color: var(--mint);
 }
 .header-cta {
   justify-self: end;
@@ -366,6 +362,18 @@ h4 {
   border: clamp(3px, 0.55vh, 6px) solid #070b09;
   border-radius: 12.4% / 5.8%;
   background: #070b09;
+}
+.phone::after {
+  content: "";
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  width: 7%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #070b09;
+  pointer-events: none;
 }
 html.gl-on:not([data-hero-intro="fallback"]) .phone-slot .phone {
   visibility: hidden;
@@ -505,17 +513,12 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   gap: 14px;
   text-align: center;
 }
-.hero-caption {
-  max-width: 44ch;
-  font-size: 16px;
-  text-wrap: balance;
-}
 .hero-tagline {
-  margin-bottom: 4px;
   font-size: clamp(1.375rem, 2.08vw, 2.5rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1.18;
+  white-space: nowrap;
 }
 .hero-license {
   justify-self: end;
@@ -1653,7 +1656,7 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   /* Stacked: "Stay" above the phone, "secure" below it, CTA at the foot. */
   .hero {
     --top: 88px;
-    --foot: 220px;
+    --foot: 180px;
     --word: min(25vw, 14svh);
     --phone-top: calc(var(--top) + var(--word) * 1.05 + 6px);
     --hero-phone-height: max(
@@ -1709,6 +1712,9 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   }
   .site-header {
     grid-template-columns: 1fr 1fr;
+  }
+  .hero-tagline {
+    font-size: clamp(1rem, 5.55vw, 1.375rem);
   }
   .stats dd {
     font-size: clamp(2rem, 10vw, 2.6rem);

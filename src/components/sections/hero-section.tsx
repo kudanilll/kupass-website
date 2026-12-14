@@ -27,10 +27,7 @@ export function HeroSection({
           </span>
         </p>
         <div className="hero-cta" data-intro>
-          <div className="hero-caption">
-            <p className="hero-tagline">{copy.tagline}</p>
-            <p>{copy.summary}</p>
-          </div>
+          <p className="hero-tagline">{copy.tagline}</p>
           <FillButton href={release.apk} tone="deep">
             {copy.download}
           </FillButton>

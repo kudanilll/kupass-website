@@ -150,8 +150,8 @@ test("keeps the one-screen hero and its labels opaque while scrolling", async ({
     .evaluateAll((words) =>
       words.map((word) => new DOMMatrix(getComputedStyle(word).transform).m41),
     );
-  expect(stayShift).toBeGreaterThan(0);
-  expect(secureShift).toBeLessThan(0);
+  expect(stayShift).toBeGreaterThan(18);
+  expect(secureShift).toBeLessThan(-20);
 });
 
 test("keeps the download, theme and FAQ usable with reduced motion", async ({
@@ -167,10 +167,9 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
   await expect(
     page.getByText("your vault never leaves your phone", { exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".brand .mark")).toHaveAttribute(
-    "viewBox",
-    "0 0 104 104",
-  );
+  const brand = page.locator(".site-header .brand");
+  await expect(brand).toHaveCSS("font-weight", "600");
+  await expect(brand.locator(".mark rect")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Download APK" }),
   ).toHaveAttribute(

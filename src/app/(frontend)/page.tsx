@@ -99,7 +99,7 @@ export default function Home() {
           data-intro
           aria-label="Kupass, back to top"
         >
-          <KupassMark size={26} />
+          <KupassMark bare />
           <span>{campaign.wordmark}</span>
         </a>
         <nav className="nav pill" aria-label="Sections" data-intro>

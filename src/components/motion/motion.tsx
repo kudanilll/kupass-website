@@ -228,8 +228,8 @@ function heroScroll() {
         scrub: true,
       },
     })
-    .to(".hero-word--a", { xPercent: 14, ease: "none" }, 0)
-    .to(".hero-word--b", { xPercent: -10, ease: "none" }, 0)
+    .to(".hero-word--a", { xPercent: 30, ease: "power2.out" }, 0)
+    .to(".hero-word--b", { xPercent: -18, ease: "power2.out" }, 0)
     .to(".hero-dome", { scale: 1.2, yPercent: 8, ease: "none" }, 0)
     .to(".hero-foot", { y: -60, ease: "none" }, 0);
 }
@@ -480,6 +480,19 @@ function headerState() {
           self.direction === 1 && self.scroll() > innerHeight * 0.5,
         ),
     });
+    const darkSections = new Set<HTMLElement>();
+    for (const section of all<HTMLElement>(".privacy, .site-footer")) {
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 40px",
+        end: "bottom 40px",
+        onToggle: ({ isActive }) => {
+          if (isActive) darkSections.add(section);
+          else darkSections.delete(section);
+          header.classList.toggle("over-dark", darkSections.size > 0);
+        },
+      });
+    }
   }
   all<HTMLAnchorElement>("[data-nav]").forEach((link) => {
     const section = document.getElementById(link.hash.slice(1));
@@ -494,6 +507,7 @@ function headerState() {
           : link.removeAttribute("aria-current"),
     });
   });
+  return () => header?.classList.remove("over-dark");
 }
 
 export function Motion() {
