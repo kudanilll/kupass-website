@@ -16,5 +16,5 @@ export const glReady = new Promise<boolean>((resolve) => {
 });
 export const settleGl = (ok: boolean) => settle(ok);
 
-/** The phone starts docked on visits that skip the intro. */
-export const phoneIntro = { t: 1 };
+/** The phone starts docked on visits that skip the intro. A late scene keeps the screenshot. */
+export const phoneIntro = { t: 1, fallback: false };

@@ -534,9 +534,9 @@ export function createPhoneScene({
       camera.updateProjectionMatrix();
     },
     render() {
-      if (disposed) return;
+      if (disposed || !screenLoaded) return;
       renderer.render(scene, camera);
-      if (screenLoaded && !readyReported) {
+      if (!readyReported) {
         readyReported = true;
         onReady();
       }

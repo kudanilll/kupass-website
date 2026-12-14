@@ -71,7 +71,7 @@ test("fills the centered hero words once before revealing the phone and actions"
     "data-test-intro-stages",
     "loading,opening,fallback",
   );
-  await expect(root).toHaveAttribute("data-test-phone-reveal", "1,0");
+  await expect(root).toHaveAttribute("data-test-phone-reveal", /^0\.\d+,0$/);
   await expect(
     page.getByRole("link", { name: "Download Kupass" }),
   ).toBeVisible();
@@ -84,6 +84,32 @@ test("fills the centered hero words once before revealing the phone and actions"
   await expect(root).not.toHaveAttribute("data-hero-intro", /.+/);
   await expect(root).not.toHaveAttribute("data-test-intro-stages", /.+/);
   expect(pageErrors).toEqual([]);
+});
+
+test("keeps the screenshot when the 3D phone misses the intro deadline", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The 3D phone requires a fine pointer.");
+  const screen = Promise.withResolvers<void>();
+  await page.route("**/kupass-screen.webp", async (route) => {
+    await screen.promise;
+    await route.continue();
+  });
+
+  const root = page.locator("html");
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(root).toHaveAttribute("data-hero-intro", "fallback");
+  } finally {
+    screen.resolve();
+  }
+
+  await expect(root).not.toHaveAttribute("data-hero-intro", /.+/);
+  const shot = page.locator("[data-hero-shot]");
+  await expect(shot).toHaveJSProperty("naturalWidth", 640);
+  await expect(shot).toBeVisible();
+  await expect(page.locator(".phone-stage canvas")).toHaveCount(0);
 });
 
 test("keeps the download, theme and FAQ usable with reduced motion", async ({

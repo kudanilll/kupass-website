@@ -68,11 +68,15 @@ export function playHeroIntro(lenis: Lenis | null, onComplete: () => void) {
     }
 
     const centered = words.map((word) => word.getBoundingClientRect());
+    const useGl = root.classList.contains("gl-on");
+    phoneIntro.fallback = glEligible() && !useGl;
     root.dataset.heroIntro = "opening";
+    const placed = words.map((word) => word.getBoundingClientRect());
+    const phoneStart = innerHeight - still.getBoundingClientRect().top + 24;
     // Move the real headline from its centered positions into the responsive hero.
     for (const [index, word] of words.entries()) {
       const from = centered[index];
-      const to = word.getBoundingClientRect();
+      const to = placed[index];
       gsap.set(word, {
         x: from.left - to.left,
         y: from.top - to.top,
@@ -80,31 +84,29 @@ export function playHeroIntro(lenis: Lenis | null, onComplete: () => void) {
         transformOrigin: "top left",
       });
     }
-    gsap.set(dome, { opacity: 0, scale: 0.82 });
-    gsap.set(still, {
-      opacity: 0,
-      y: innerHeight - still.getBoundingClientRect().top + 24,
-    });
+    gsap.set(dome, { opacity: 0 });
+    gsap.set(still, { opacity: 0, y: phoneStart });
     gsap.set(controls, { autoAlpha: 0, y: 14 });
 
     gsap
-      .timeline({ defaults: { ease: "power3.out" }, onComplete: finish })
-      .to(words, { x: 0, y: 0, scale: 1, duration: 0.64, ease: "power3.inOut" })
-      .to(dome, { opacity: 1, scale: 1, duration: 0.36 })
-      .addLabel("phone")
+      .timeline({ defaults: { ease: "power2.out" }, onComplete: finish })
+      .to(words, { x: 0, y: 0, scale: 1, duration: 0.72, ease: "power2.inOut" })
+      .to(dome, { opacity: 1, duration: 0.8, ease: "sine.inOut" }, 0.38)
+      .addLabel("phone", 0.62)
       .call(
         () => {
-          // Keep a late WebGL frame from replacing a screenshot in mid-flight.
-          root.dataset.heroIntro = root.classList.contains("gl-on")
-            ? "phone"
-            : "fallback";
+          root.dataset.heroIntro = useGl ? "phone" : "fallback";
         },
         [],
         "phone",
       )
-      .to(phoneIntro, { t: 1, duration: 0.92 }, "phone")
-      .to(still, { y: 0, opacity: 1, duration: 0.92 }, "phone")
-      .to(controls, { y: 0, autoAlpha: 1, duration: 0.38, stagger: 0.045 });
+      .to(phoneIntro, { t: 1, duration: 0.88 }, "phone")
+      .to(still, { y: 0, opacity: 1, duration: 0.88 }, "phone")
+      .to(
+        controls,
+        { y: 0, autoAlpha: 1, duration: 0.38, stagger: 0.04 },
+        "phone+=0.7",
+      );
   };
 
   const finishFill = () => {

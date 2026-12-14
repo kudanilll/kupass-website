@@ -12,6 +12,7 @@
   --muted: color-mix(in srgb, var(--deep) 80%, var(--surface));
   --tight: -0.025em;
   --on-dark: rgb(223 251 192 / 0.8);
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.2'/%3E%3C/svg%3E");
 
   --font-sans:
     var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
@@ -26,7 +27,7 @@
 
 /* ---------- Base ---------- */
 html {
-  background: var(--surface);
+  background: var(--paper-grain) var(--surface);
   color: var(--deep);
   scrollbar-width: none;
   interpolate-size: allow-keywords;
@@ -174,8 +175,7 @@ h4 {
 .btn--deep {
   background: var(--deep);
   color: var(--surface);
-  --fill: var(--surface);
-  --fill-ink: var(--deep);
+  --fill: color-mix(in srgb, var(--primary) 70%, var(--deep));
 }
 .btn--small {
   height: 50px;
@@ -398,21 +398,22 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   position: absolute;
   top: calc(var(--mid) - var(--hero-phone-height) / 2);
   left: 50%;
-  width: min(39vw, 40rem);
+  width: min(68vw, 66rem);
   height: var(--hero-phone-height);
   translate: -50% 0;
   pointer-events: none;
+  filter: blur(clamp(14px, 2.3vw, 32px));
   background: radial-gradient(
-    ellipse closest-side at 50% 56%,
+    ellipse closest-side at 50% 56% in oklab,
     var(--deep) 0%,
     #006b34 13%,
     var(--primary) 25%,
     #26a73e 37%,
-    #5dc736 49%,
-    #8ce030 58%,
-    var(--lime) 66%,
-    #cbf57a 77%,
-    var(--mint) 86%,
+    #5dc736 45%,
+    #8ce030 53%,
+    var(--lime) 60%,
+    #cbf57a 70%,
+    color-mix(in oklab, var(--mint) 72%, transparent) 82%,
     transparent 100%
   );
 }
@@ -445,6 +446,9 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   html[data-hero-intro="loading"]
     :is(.hero-dome, .phone-slot--hero .phone, [data-intro]) {
     visibility: hidden;
+  }
+  html[data-hero-intro] .hero-dome {
+    will-change: opacity;
   }
   html[data-hero-intro="loading"] .hero-words {
     --intro-fill: 0%;
@@ -667,7 +671,7 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   }
 }
 .card--white {
-  background: #fff;
+  background: var(--paper-grain) #fff;
 }
 .card--mint {
   background: var(--mint);
@@ -1429,7 +1433,7 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
 .faq details {
   padding-inline: clamp(18px, 2vw, 28px);
   border-radius: 22px;
-  background: #fff;
+  background: var(--paper-grain) #fff;
   transition: background-color 0.4s var(--ease);
 }
 .faq details[open] {
@@ -1675,7 +1679,7 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   }
   .hero-dome {
     top: var(--phone-top);
-    width: min(84vw, 26rem, calc(var(--hero-phone-height) * 1.12));
+    width: min(126vw, 39rem, calc(var(--hero-phone-height) * 1.76));
   }
   .hero-foot {
     grid-template-columns: 1fr;

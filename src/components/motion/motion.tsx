@@ -483,10 +483,9 @@ export function Motion() {
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", (context) => {
-      scrollScenes();
-      cardLoops();
       if (root.dataset.heroIntro === "loading") {
         let active = true;
+        let scrollSetup = 0;
         let stopIntro: (() => void) | undefined;
         // Strict Mode replays effects before the intro takes ownership of the page.
         queueMicrotask(() => {
@@ -494,15 +493,25 @@ export function Motion() {
           context.add(() => {
             stopIntro = playHeroIntro(scroll.lenis, () => {
               context.add(heroScroll);
-              ScrollTrigger.refresh();
+              // Let the settled hero paint before measuring sections below it.
+              scrollSetup = window.setTimeout(() => {
+                context.add(() => {
+                  scrollScenes();
+                  cardLoops();
+                  ScrollTrigger.refresh();
+                });
+              }, 120);
             });
           });
         });
         return () => {
           active = false;
+          window.clearTimeout(scrollSetup);
           stopIntro?.();
         };
       }
+      scrollScenes();
+      cardLoops();
       heroScroll();
     });
     mm.add(
@@ -520,6 +529,7 @@ export function Motion() {
     // Layout changes that ScrollTrigger can't see: fonts, FAQ answers opening.
     let pending = 0;
     const refresh = () => {
+      if (root.dataset.heroIntro) return;
       window.clearTimeout(pending);
       pending = window.setTimeout(() => ScrollTrigger.refresh(), 150);
     };
