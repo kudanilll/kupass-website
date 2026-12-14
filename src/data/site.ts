@@ -1,5 +1,21 @@
 export const project = "https://github.com/nielcode-oss/kupass";
 
+export const support = {
+  label: "Support us",
+  href: "https://ko-fi.com/nielcodeoss",
+};
+
+export const navigation = {
+  open: "Menu",
+  close: "Close",
+  download: "Get the app",
+  sections: [
+    { href: "#features", label: "Features" },
+    { href: "#privacy", label: "Privacy" },
+    { href: "#faq", label: "FAQ" },
+  ],
+};
+
 const taglineLines = ["your vault never", "leaves your phone"] as const;
 
 export const campaign = {

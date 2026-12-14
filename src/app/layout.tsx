@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { brandColors } from "@/common/brand";
 import { googleSansFlex, heming } from "@/common/font";
-import { siteUrl } from "@/common/site";
+import { MOBILE_LAYOUT_QUERY, siteUrl } from "@/common/site";
 import "@/common/globals.css";
 
 const title = "Kupass: the offline password manager for Android";
@@ -32,6 +32,7 @@ const boot = `(()=>{
   const root = document.documentElement;
   try {
     if (location.pathname !== "/" || location.hash || scrollY ||
+        matchMedia(${JSON.stringify(MOBILE_LAYOUT_QUERY)}).matches ||
         matchMedia("(prefers-reduced-motion: reduce)").matches ||
         sessionStorage.getItem("kp-intro")) return;
     root.dataset.heroIntro = "loading";
