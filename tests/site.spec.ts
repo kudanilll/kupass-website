@@ -1,13 +1,63 @@
 import { expect, test } from "@playwright/test";
 
-test("runs the Kupass intro once and loads the phone preview", async ({
+test("fills the centered hero words once before revealing the phone and actions", async ({
   page,
 }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  const response = await page.goto("/");
-  expect(response?.status()).toBe(200);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+    });
+    new MutationObserver(() => {
+      const root = document.documentElement;
+      const phase = root.dataset.heroIntro;
+      if (!phase) return;
+      const stages = root.dataset.testIntroStages?.split(",") ?? [];
+      stages.push(phase);
+      root.dataset.testIntroStages = stages.join(",");
+      if (phase === "fallback") {
+        const dome = document.querySelector(".hero-dome");
+        const action = document.querySelector(".hero-cta");
+        if (dome && action) {
+          root.dataset.testPhoneReveal = `${getComputedStyle(dome).opacity},${getComputedStyle(action).opacity}`;
+        }
+      }
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-hero-intro"],
+    });
+  });
+
+  const scripts = Promise.withResolvers<void>();
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    if (route.request().resourceType() === "script") await scripts.promise;
+    await route.continue();
+  });
+
+  const root = page.locator("html");
+  const title = page.locator(".hero-words");
+  try {
+    const response = await page.goto("/", { waitUntil: "commit" });
+    expect(response?.status()).toBe(200);
+    await expect(root).toHaveAttribute("data-hero-intro", "loading");
+    await expect(title).toHaveCSS("position", "fixed");
+    await expect(page.locator(".hero-cta")).toBeHidden();
+    await expect(page.locator(".hero-dome")).toBeHidden();
+    const isCentered = await title.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return (
+        Math.abs(box.left + box.width / 2 - innerWidth / 2) < 2 &&
+        Math.abs(box.top + box.height / 2 - innerHeight / 2) < 2
+      );
+    });
+    expect(isCentered).toBe(true);
+  } finally {
+    scripts.resolve();
+  }
+
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     /stay secure with Kupass/,
   );
@@ -16,16 +66,92 @@ test("runs the Kupass intro once and loads the phone preview", async ({
       timeout: 10_000,
     })
     .toBe("1");
-  await expect(page.locator("#loader")).toBeHidden();
+  await expect(root).not.toHaveAttribute("data-hero-intro", /.+/);
+  await expect(root).toHaveAttribute(
+    "data-test-intro-stages",
+    "loading,opening,fallback",
+  );
+  await expect(root).toHaveAttribute("data-test-phone-reveal", /^0\.\d+,0$/);
+  await expect(
+    page.getByRole("link", { name: "Download Kupass" }),
+  ).toBeVisible();
   await expect(page.locator("[data-hero-shot]")).toHaveJSProperty(
     "naturalWidth",
     640,
   );
 
   await page.reload();
-  await expect(page.locator("html")).toHaveClass(/\bseen\b/);
-  await expect(page.locator("#loader")).toBeHidden();
+  await expect(root).not.toHaveAttribute("data-hero-intro", /.+/);
+  await expect(root).not.toHaveAttribute("data-test-intro-stages", /.+/);
   expect(pageErrors).toEqual([]);
+});
+
+test("keeps the screenshot when the 3D phone misses the intro deadline", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The 3D phone requires a fine pointer.");
+  const screen = Promise.withResolvers<void>();
+  await page.route("**/kupass-screen.webp", async (route) => {
+    await screen.promise;
+    await route.continue();
+  });
+
+  const root = page.locator("html");
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(root).toHaveAttribute("data-hero-intro", "fallback");
+  } finally {
+    screen.resolve();
+  }
+
+  await expect(root).not.toHaveAttribute("data-hero-intro", /.+/);
+  const shot = page.locator("[data-hero-shot]");
+  await expect(shot).toHaveJSProperty("naturalWidth", 640);
+  await expect(shot).toBeVisible();
+  await expect(page.locator(".phone-stage canvas")).toHaveCount(0);
+});
+
+test("keeps the one-screen hero and its labels opaque while scrolling", async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(
+    isMobile ? { width: 360, height: 600 } : { width: 1024, height: 550 },
+  );
+  await page.addInitScript(() => sessionStorage.setItem("kp-intro", "1"));
+  await page.goto("/");
+
+  const hero = page.locator(".hero");
+  const version = hero.locator(".hero-meta [data-hero-scramble]");
+  await expect(version).toHaveText("v3.1.0");
+  await expect(version).toBeVisible();
+  await expect(hero.getByRole("link", { name: "GPL-3.0" })).toHaveAttribute(
+    "href",
+    "https://github.com/nielcode-oss/kupass/blob/master/LICENSE",
+  );
+  expect(await hero.evaluate((el) => el.clientHeight)).toBe(
+    await page.evaluate(() => innerHeight),
+  );
+
+  await page.evaluate(() => window.scrollTo(0, innerHeight / 2));
+  const controls = hero.locator(".hero-foot");
+  await expect
+    .poll(() =>
+      controls.evaluate(
+        (el) => new DOMMatrix(getComputedStyle(el).transform).m42,
+      ),
+    )
+    .toBeLessThan(-10);
+  await expect(controls).toHaveCSS("opacity", "1");
+  await expect(hero.locator(".hero-words")).toHaveCSS("opacity", "1");
+  const [stayShift, secureShift] = await hero
+    .locator(".hero-word")
+    .evaluateAll((words) =>
+      words.map((word) => new DOMMatrix(getComputedStyle(word).transform).m41),
+    );
+  expect(stayShift).toBeGreaterThan(18);
+  expect(secureShift).toBeLessThan(-20);
 });
 
 test("keeps the download, theme and FAQ usable with reduced motion", async ({
@@ -33,21 +159,22 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveClass(/\brm\b/);
-  await expect(page.locator("#loader")).toBeHidden();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-hero-intro",
+    /.+/,
+  );
   await expect(page.locator("[data-hero-shot]")).toBeVisible();
   await expect(
     page.getByText("your vault never leaves your phone", { exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".brand .mark")).toHaveAttribute(
-    "viewBox",
-    "0 0 104 104",
-  );
+  const brand = page.locator(".site-header .brand");
+  await expect(brand).toHaveCSS("font-weight", "600");
+  await expect(brand.locator(".mark rect")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Download APK" }),
   ).toHaveAttribute(
     "href",
-    /^https:\/\/github\.com\/kudanilll\/kupass\/releases\/download\/.+\.apk$/,
+    "https://github.com/nielcode-oss/kupass/releases/download/v3.1.0/kupass-v3.1.0.apk",
   );
 
   const theme = page.getByRole("button", { name: "Preview the dark theme" });
@@ -66,6 +193,7 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
 });
 
 test("serves canonical metadata, the share image and the branded 404", async ({
+  isMobile,
   page,
   request,
 }) => {
@@ -73,6 +201,9 @@ test("serves canonical metadata, the share image and the branded 404", async ({
   expect(home?.headers()["x-content-type-options"]).toBe("nosniff");
   expect(home?.headers()["x-powered-by"]).toBeUndefined();
   await expect(page).toHaveTitle(/Kupass: the offline password manager/);
+  const navbarButtonColor = await page
+    .locator(".header-cta a")
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
 
   const canonical = await page
     .locator('link[rel="canonical"]')
@@ -101,6 +232,18 @@ test("serves canonical metadata, the share image and the branded 404", async ({
   const missing = await page.goto("/missing-kupass-page");
   expect(missing?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "This page isn't in the vault.",
+    "This page isn't in the vault",
   );
+  await expect(page.locator(".brand")).toHaveCount(0);
+  const back = page.getByRole("link", { name: "Back to Kupass" });
+  await expect(back).toHaveAttribute("href", "/");
+  await expect(back).toHaveCSS("background-color", navbarButtonColor);
+  await expect(back).toHaveCSS("box-shadow", "none");
+  if (!isMobile) {
+    await back.hover();
+    const fill = back.locator(".btn__fill");
+    await expect(fill).toHaveCSS("clip-path", /^circle\(150% at /);
+    await page.mouse.move(0, 0);
+    await expect(fill).toHaveCSS("clip-path", /^circle\(0% at /);
+  }
 });

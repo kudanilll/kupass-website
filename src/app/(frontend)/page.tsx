@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import { siteUrl } from "@/common/site";
+import { ButtonMotion } from "@/components/motion/button-motion";
 import { Motion } from "@/components/motion/motion";
 import { PhoneStage } from "@/components/motion/phone-stage";
 import { HeroSection } from "@/components/sections/hero-section";
-import { Preloader } from "@/components/sections/preloader";
 import { CopyButton, ThemeCard } from "@/components/ui/interactive";
 import {
   FillButton,
@@ -93,7 +93,6 @@ export default function Home() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Preloader />
       <header className="site-header">
         <a
           className="brand pill"
@@ -101,7 +100,7 @@ export default function Home() {
           data-intro
           aria-label="Kupass, back to top"
         >
-          <KupassMark size={26} />
+          <KupassMark bare />
           <span>{campaign.wordmark}</span>
         </a>
         <nav className="nav pill" aria-label="Sections" data-intro>
@@ -148,8 +147,8 @@ export default function Home() {
                 <div>
                   <dt>The whole app, ready to install</dt>
                   <dd>
-                    <span data-count="3.7" data-decimals="1">
-                      3.7
+                    <span data-count={release.sizeMb} data-decimals="1">
+                      {release.sizeMb}
                     </span>
                     <small>MB</small>
                   </dd>
@@ -178,7 +177,7 @@ export default function Home() {
               Serious lock.
             </h2>
             <p data-reveal>
-              Everything here ships in the {release.size} beta for Android 8.1
+              Everything here ships in the {release.size} app for Android 8.1
               and newer.
             </p>
           </div>
@@ -519,6 +518,7 @@ export default function Home() {
 
       <PhoneStage />
       <Motion />
+      <ButtonMotion />
       <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is serialized and angle brackets are escaped.

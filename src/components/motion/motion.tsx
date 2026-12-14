@@ -1,18 +1,11 @@
 "use client";
 
-import {
-  cuePhone,
-  glEligible,
-  glReady,
-} from "@/components/motion/phone-signal";
+import { playHeroIntro } from "@/components/motion/hero-intro";
+import { glEligible } from "@/components/motion/phone-signal";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import Lenis from "lenis";
 import { useEffect } from "react";
 
-const wait = (seconds: number) =>
-  new Promise<void>((resolve) => {
-    gsap.delayedCall(seconds, resolve);
-  });
 const all = <T extends Element>(
   selector: string,
   root: ParentNode = document,
@@ -61,211 +54,6 @@ function smoothScroll(reduce: boolean) {
       gsap.ticker.remove(raf);
       lenis?.destroy();
     },
-  };
-}
-
-/** The hero arrives: letters rise, the dome breathes in, the phone flies up and turns. */
-function heroIntro() {
-  const words = all<HTMLElement>(".hero-word").map(
-    (el) =>
-      new SplitText(el, {
-        type: "chars",
-        charsClass: "char",
-        mask: "chars",
-        aria: "none",
-      }),
-  );
-  const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-  tl.from(
-    words.flatMap((s) => s.chars),
-    { yPercent: 118, duration: 1.35, stagger: 0.035 },
-    0,
-  )
-    .from(
-      ".hero-dome",
-      { scale: 1.3, yPercent: 12, autoAlpha: 0, duration: 1.8 },
-      0,
-    )
-    .add(() => cuePhone("hero"), 0.1)
-    // opacity, not autoAlpha: CSS hides the screenshot with visibility once the 3D phone is drawn.
-    .from(
-      ".phone-slot--hero .phone",
-      { yPercent: 70, rotation: 24, opacity: 0, duration: 1.6 },
-      0.15,
-    )
-    .fromTo(
-      ".site-header [data-intro]",
-      { yPercent: -160 },
-      { yPercent: 0, duration: 1.1, stagger: 0.06 },
-      0.5,
-    )
-    .fromTo(
-      ".hero [data-intro]",
-      { y: 28, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.08 },
-      0.6,
-    );
-  return tl;
-}
-
-/** A password field fills with dots as fonts, the screenshot and the 3D scene arrive. */
-function runLoader(
-  loader: HTMLElement,
-  intro: gsap.core.Timeline,
-  lenis: Lenis | null,
-  alive: () => boolean,
-) {
-  const dots = all<HTMLElement>(".loader-dot", loader);
-  const count = loader.querySelector<HTMLElement>("[data-loader-count]");
-  const field = loader.querySelector(".loader-field");
-  const shot = document.querySelector<HTMLImageElement>("[data-hero-shot]");
-  lenis?.stop();
-
-  const state = { p: 0 };
-  const draw = () => {
-    if (count)
-      count.textContent = String(Math.round(state.p * 100)).padStart(3, "0");
-    const lit = Math.round(state.p * dots.length);
-    for (const [i, dot] of dots.entries()) dot.classList.toggle("on", i < lit);
-  };
-  const tasks: Promise<unknown>[] = [
-    document.fonts.ready,
-    shot?.decode().catch(() => {}) ?? Promise.resolve(),
-  ];
-  if (glEligible()) tasks.push(glReady);
-  let done = 0;
-  for (const task of tasks) {
-    const advance = () => {
-      done++;
-      if (alive())
-        gsap.to(state, {
-          p: (done / tasks.length) * 0.94,
-          duration: 0.6,
-          ease: "power2.out",
-          onUpdate: draw,
-          overwrite: true,
-        });
-    };
-    void task.then(advance, advance);
-  }
-
-  const exit = () => {
-    const gap = dots.length > 1 ? dots[1].offsetLeft - dots[0].offsetLeft : 0;
-    gsap
-      .timeline({
-        defaults: { ease: "expo.out" },
-        onComplete: () => {
-          gsap.set(loader, { display: "none" });
-          lenis?.start();
-          try {
-            sessionStorage.setItem("kp-intro", "1");
-          } catch {
-            /* private mode */
-          }
-        },
-      })
-      .to(dots, {
-        x: (i) => ((dots.length - 1) / 2 - i) * gap,
-        scale: 0,
-        duration: 0.4,
-        ease: "power3.in",
-        stagger: { each: 0.015, from: "edges" },
-      })
-      .add(() => field?.classList.add("is-open"), 0.25)
-      .fromTo(
-        ".loader-check",
-        { scale: 0, rotation: -90 },
-        { scale: 1, rotation: 0, duration: 0.45 },
-        0.25,
-      )
-      .to(
-        ".loader-ui",
-        { yPercent: -10, autoAlpha: 0, duration: 0.45, ease: "power3.in" },
-        0.7,
-      )
-      .to(
-        ".loader-door--top",
-        { yPercent: -100, duration: 1.1, ease: "power4.inOut" },
-        0.8,
-      )
-      .to(
-        ".loader-door--bottom",
-        { yPercent: 100, duration: 1.1, ease: "power4.inOut" },
-        0.8,
-      )
-      .add(() => {
-        intro.play();
-      }, 1);
-  };
-
-  // Capped: the screenshot phone covers for a slow 3D load and swaps in when it's ready.
-  Promise.all([
-    Promise.race([Promise.allSettled(tasks), wait(1.5)]),
-    wait(0.8),
-  ]).then(() => {
-    if (alive())
-      gsap.to(state, {
-        p: 1,
-        duration: 0.3,
-        ease: "power2.inOut",
-        onUpdate: draw,
-        overwrite: true,
-        onComplete: exit,
-      });
-  });
-}
-
-/** Primary buttons: the fill floods in from the side the pointer enters. */
-function buttonFill() {
-  const off: (() => void)[] = [];
-  all<HTMLElement>("[data-fill]").forEach((btn) => {
-    const fill = btn.querySelector<HTMLElement>(".btn__fill");
-    if (!fill) return;
-    const at = (e: PointerEvent) => {
-      const r = btn.getBoundingClientRect();
-      return `${e.clientX - r.left}px ${e.clientY - r.top}px`;
-    };
-    let closed = true;
-    const open = (from: string) => {
-      if (closed) gsap.set(fill, { clipPath: `circle(0% at ${from})` });
-      closed = false;
-      btn.classList.add("is-filled");
-      gsap.to(fill, {
-        clipPath: `circle(150% at ${from})`,
-        duration: 0.6,
-        ease: "power3.out",
-        overwrite: true,
-      });
-    };
-    const close = (from: string) => {
-      btn.classList.remove("is-filled");
-      gsap.to(fill, {
-        clipPath: `circle(0% at ${from})`,
-        duration: 0.5,
-        ease: "power3.out",
-        overwrite: true,
-        onComplete: () => {
-          closed = true;
-        },
-      });
-    };
-    const enter = (e: PointerEvent) => open(at(e));
-    const leave = (e: PointerEvent) => close(at(e));
-    const focus = () => btn.matches(":focus-visible") && open("50% 50%");
-    const blur = () => close("50% 50%");
-    btn.addEventListener("pointerenter", enter);
-    btn.addEventListener("pointerleave", leave);
-    btn.addEventListener("focus", focus);
-    btn.addEventListener("blur", blur);
-    off.push(() => {
-      btn.removeEventListener("pointerenter", enter);
-      btn.removeEventListener("pointerleave", leave);
-      btn.removeEventListener("focus", focus);
-      btn.removeEventListener("blur", blur);
-    });
-  });
-  return () => {
-    for (const cleanup of off) cleanup();
   };
 }
 
@@ -376,10 +164,7 @@ function cardLoops() {
   }
 }
 
-function scrollScenes() {
-  const ease = "expo.out";
-
-  // Hero: the two words part and the dome swells as the phone leaves.
+function heroScroll() {
   gsap
     .timeline({
       scrollTrigger: {
@@ -389,11 +174,40 @@ function scrollScenes() {
         scrub: true,
       },
     })
-    .to(".hero-word--a", { xPercent: -14, ease: "none" }, 0)
-    .to(".hero-word--b", { xPercent: 10, ease: "none" }, 0)
-    .to(".hero-words", { autoAlpha: 0.2, ease: "none" }, 0)
+    .to(".hero-word--a", { xPercent: 30, ease: "power2.out" }, 0)
+    .to(".hero-word--b", { xPercent: -18, ease: "power2.out" }, 0)
     .to(".hero-dome", { scale: 1.2, yPercent: 8, ease: "none" }, 0)
-    .to(".hero-foot", { y: -60, autoAlpha: 0, ease: "none" }, 0);
+    .to(".hero-foot", { y: -60, ease: "none" }, 0);
+}
+
+function heroLabelHover() {
+  const cleanup = all<HTMLElement>("[data-hero-scramble]").map((text) => {
+    const label = text.parentElement;
+    const original = text.textContent ?? "";
+    const tween = gsap.to(text, {
+      paused: true,
+      duration: 0.55,
+      ease: "none",
+      scrambleText: {
+        text: original,
+        chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        speed: 0.5,
+      },
+    });
+    const play = () => tween.restart();
+    label?.addEventListener("pointerenter", play);
+    return () => {
+      label?.removeEventListener("pointerenter", play);
+      text.textContent = original;
+    };
+  });
+  return () => {
+    for (const restore of cleanup) restore();
+  };
+}
+
+function scrollScenes() {
+  const ease = "expo.out";
 
   // The idea: words light up as you read.
   const idea = document.querySelector<HTMLElement>(".idea-text");
@@ -612,6 +426,19 @@ function headerState() {
           self.direction === 1 && self.scroll() > innerHeight * 0.5,
         ),
     });
+    const darkSections = new Set<HTMLElement>();
+    for (const section of all<HTMLElement>(".privacy, .site-footer")) {
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 40px",
+        end: "bottom 40px",
+        onToggle: ({ isActive }) => {
+          if (isActive) darkSections.add(section);
+          else darkSections.delete(section);
+          header.classList.toggle("over-dark", darkSections.size > 0);
+        },
+      });
+    }
   }
   all<HTMLAnchorElement>("[data-nav]").forEach((link) => {
     const section = document.getElementById(link.hash.slice(1));
@@ -626,6 +453,7 @@ function headerState() {
           : link.removeAttribute("aria-current"),
     });
   });
+  return () => header?.classList.remove("over-dark");
 }
 
 export function Motion() {
@@ -639,32 +467,54 @@ export function Motion() {
     const ctx = gsap.context(headerState);
     const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const intro = heroIntro();
-      const loader = document.getElementById("loader");
-      if (loader && getComputedStyle(loader).display !== "none")
-        runLoader(loader, intro, scroll.lenis, () => alive);
-      else intro.play();
+    mm.add("(prefers-reduced-motion: no-preference)", (context) => {
+      if (root.dataset.heroIntro === "loading") {
+        let active = true;
+        let scrollSetup = 0;
+        let stopIntro: (() => void) | undefined;
+        // Strict Mode replays effects before the intro takes ownership of the page.
+        queueMicrotask(() => {
+          if (!active) return;
+          context.add(() => {
+            stopIntro = playHeroIntro(scroll.lenis, () => {
+              context.add(heroScroll);
+              // Let the settled hero paint before measuring sections below it.
+              scrollSetup = window.setTimeout(() => {
+                context.add(() => {
+                  scrollScenes();
+                  cardLoops();
+                  ScrollTrigger.refresh();
+                });
+              }, 120);
+            });
+          });
+        });
+        return () => {
+          active = false;
+          window.clearTimeout(scrollSetup);
+          stopIntro?.();
+        };
+      }
       scrollScenes();
       cardLoops();
+      heroScroll();
     });
     mm.add(
       "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
       () => {
-        const a = buttonFill();
-        const b = cardTilt();
+        const labels = heroLabelHover();
+        const tilt = cardTilt();
         return () => {
-          a();
-          b();
+          labels();
+          tilt();
         };
       },
     );
-    // Initial states are set above, so the CSS guard can go without a flash.
     root.classList.add("intro-ready");
-
     // Layout changes that ScrollTrigger can't see: fonts, FAQ answers opening.
     let pending = 0;
     const refresh = () => {
+      if (root.dataset.heroIntro) return;
       window.clearTimeout(pending);
       pending = window.setTimeout(() => ScrollTrigger.refresh(), 150);
     };

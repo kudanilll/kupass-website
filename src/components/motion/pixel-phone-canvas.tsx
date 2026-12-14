@@ -268,12 +268,18 @@ export function createPhoneScene({
 
   const screenW = W - 0.13;
   const screenH = H - 0.13;
-  const screenGeo = track(
-    new Three.ShapeGeometry(
-      createRoundedRectShape(screenW, screenH, R - 0.065),
-      24,
-    ),
+  const screenShape = createRoundedRectShape(screenW, screenH, R - 0.065);
+  const frontCamera = new Three.Path();
+  frontCamera.absarc(
+    0,
+    screenH * 0.465,
+    screenW * 0.0375,
+    0,
+    Math.PI * 2,
+    true,
   );
+  screenShape.holes.push(frontCamera);
+  const screenGeo = track(new Three.ShapeGeometry(screenShape, 24));
   normalizeShapeUVs(screenGeo, screenW, screenH);
 
   const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
@@ -534,9 +540,9 @@ export function createPhoneScene({
       camera.updateProjectionMatrix();
     },
     render() {
-      if (disposed) return;
+      if (disposed || !screenLoaded) return;
       renderer.render(scene, camera);
-      if (screenLoaded && !readyReported) {
+      if (!readyReported) {
         readyReported = true;
         onReady();
       }

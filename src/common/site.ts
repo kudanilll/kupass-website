@@ -1,4 +1,4 @@
-/** Desktops that get the Three.js phone; used before first paint and at runtime. */
+/** Desktops that get the Three.js phone. */
 export const GL_QUERY =
   "(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 

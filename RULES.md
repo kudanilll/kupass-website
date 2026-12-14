@@ -13,4 +13,4 @@ Type is `client` for the kit's purposes. This is the official Kupass product sit
 | S-MOTION-2 to S-MOTION-6 | Keep Kupass's GSAP intro, Lenis scrolling and Three.js phone with its screenshot fallback. |
 | Q-ERR-1 | Use the existing branded 404. |
 
-The first-paint script in `src/app/layout.tsx` only embeds the static WebGL media query. Keep dynamic input out of this script.
+The first-paint script in `src/app/layout.tsx` sets the starting layout for the home intro. Keep dynamic input out of this script.

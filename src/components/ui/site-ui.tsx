@@ -69,26 +69,28 @@ export function RollIcon({ name, size }: { name: IconName; size?: number }) {
   );
 }
 
-export function KupassMark({ size = 32 }: { size?: number }) {
+export function KupassMark({
+  size = 32,
+  bare = false,
+}: {
+  size?: number;
+  bare?: boolean;
+}) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 104 104"
+      viewBox={bare ? "24 23 56 56" : "0 0 104 104"}
       width={size}
       height={size}
       className="mark"
     >
-      <rect width="104" height="104" rx="29.25" fill={brandColors.deep} />
+      {!bare && (
+        <rect width="104" height="104" rx="29.25" fill={brandColors.deep} />
+      )}
       <path
-        d="M32.5 39H45.5V45.5H55.25V39H68.25V45.5H78V58.5H68.25V65H55.25V58.5H45.5V65H32.5V58.5H26V45.5H32.5Z"
-        fill={brandColors.mint}
-      />
-      <ellipse
-        cx="38.975"
-        cy="51.35"
-        rx="4.875"
-        ry="3.25"
-        fill={brandColors.deep}
+        d="M32.5 39H45.5V45.5H55.25V39H68.25V45.5H78V58.5H68.25V65H55.25V58.5H45.5V65H32.5V58.5H26V45.5H32.5ZM34.1 51.35a4.875 3.25 0 1 0 9.75 0a4.875 3.25 0 1 0-9.75 0Z"
+        fill={bare ? "currentColor" : brandColors.mint}
+        fillRule="evenodd"
       />
     </svg>
   );
@@ -126,11 +128,13 @@ export function FillButton({
 export function PhoneSlot({
   name,
   tilt = 0,
+  alt = "",
   priority = false,
   className = "",
 }: {
   name: "hero" | "idea" | "dock" | "privacy" | "download";
   tilt?: number;
+  alt?: string;
   priority?: boolean;
   className?: string;
 }) {
@@ -143,11 +147,7 @@ export function PhoneSlot({
       <div className="phone">
         <Image
           src="/kupass-screen.webp"
-          alt={
-            priority
-              ? "Kupass on Android: the vault list with Facebook, Google, Instagram and Netflix sign-ins"
-              : ""
-          }
+          alt={alt}
           width={640}
           height={1428}
           unoptimized

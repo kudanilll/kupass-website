@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { brandColors } from "@/common/brand";
 import { googleSansFlex, heming } from "@/common/font";
-import { GL_QUERY, siteUrl } from "@/common/site";
+import { siteUrl } from "@/common/site";
 import "@/common/globals.css";
 
 const title = "Kupass: the offline password manager for Android";
@@ -27,8 +27,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: brandColors.surface };
 
-// Runs before first paint: marks JS, reduced motion, a repeat visit, and desktops that will get the 3D phone.
-const boot = `(()=>{const d=document.documentElement;d.classList.add("js");try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("rm");else if(sessionStorage.getItem("kp-intro"))d.classList.add("seen");if(matchMedia(${JSON.stringify(GL_QUERY)}).matches&&!(navigator.connection&&navigator.connection.saveData))d.classList.add("gl-wait")}catch(e){}})()`;
+// Set the starting layout before paint and restore the hero if hydration stalls.
+const boot = `(()=>{
+  const root = document.documentElement;
+  try {
+    if (location.pathname !== "/" || location.hash || scrollY ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        sessionStorage.getItem("kp-intro")) return;
+    root.dataset.heroIntro = "loading";
+    setTimeout(() => {
+      if (root.dataset.heroIntro === "loading") delete root.dataset.heroIntro;
+    }, 5000);
+  } catch {}
+})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
