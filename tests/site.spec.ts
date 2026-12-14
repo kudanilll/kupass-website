@@ -193,6 +193,7 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
 });
 
 test("serves canonical metadata, the share image and the branded 404", async ({
+  isMobile,
   page,
   request,
 }) => {
@@ -238,4 +239,11 @@ test("serves canonical metadata, the share image and the branded 404", async ({
   await expect(back).toHaveAttribute("href", "/");
   await expect(back).toHaveCSS("background-color", navbarButtonColor);
   await expect(back).toHaveCSS("box-shadow", "none");
+  if (!isMobile) {
+    await back.hover();
+    const fill = back.locator(".btn__fill");
+    await expect(fill).toHaveCSS("clip-path", /^circle\(150% at /);
+    await page.mouse.move(0, 0);
+    await expect(fill).toHaveCSS("clip-path", /^circle\(0% at /);
+  }
 });

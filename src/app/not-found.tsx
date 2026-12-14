@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ButtonMotion } from "@/components/motion/button-motion";
 import { FillButton } from "@/components/ui/site-ui";
 
 export const metadata: Metadata = { title: "Page not found · Kupass" };
@@ -17,6 +18,7 @@ export default function NotFound() {
       <FillButton href="/" icon="arrow" tone="deep">
         Back to Kupass
       </FillButton>
+      <ButtonMotion />
     </main>
   );
 }

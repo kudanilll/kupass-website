@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { siteUrl } from "@/common/site";
+import { ButtonMotion } from "@/components/motion/button-motion";
 import { Motion } from "@/components/motion/motion";
 import { PhoneStage } from "@/components/motion/phone-stage";
 import { HeroSection } from "@/components/sections/hero-section";
@@ -517,6 +518,7 @@ export default function Home() {
 
       <PhoneStage />
       <Motion />
+      <ButtonMotion />
       <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is serialized and angle brackets are escaped.

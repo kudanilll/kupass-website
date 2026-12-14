@@ -57,60 +57,6 @@ function smoothScroll(reduce: boolean) {
   };
 }
 
-/** Primary buttons: the fill floods in from the side the pointer enters. */
-function buttonFill() {
-  const off: (() => void)[] = [];
-  all<HTMLElement>("[data-fill]").forEach((btn) => {
-    const fill = btn.querySelector<HTMLElement>(".btn__fill");
-    if (!fill) return;
-    const at = (e: PointerEvent) => {
-      const r = btn.getBoundingClientRect();
-      return `${e.clientX - r.left}px ${e.clientY - r.top}px`;
-    };
-    let closed = true;
-    const open = (from: string) => {
-      if (closed) gsap.set(fill, { clipPath: `circle(0% at ${from})` });
-      closed = false;
-      btn.classList.add("is-filled");
-      gsap.to(fill, {
-        clipPath: `circle(150% at ${from})`,
-        duration: 0.6,
-        ease: "power3.out",
-        overwrite: true,
-      });
-    };
-    const close = (from: string) => {
-      btn.classList.remove("is-filled");
-      gsap.to(fill, {
-        clipPath: `circle(0% at ${from})`,
-        duration: 0.5,
-        ease: "power3.out",
-        overwrite: true,
-        onComplete: () => {
-          closed = true;
-        },
-      });
-    };
-    const enter = (e: PointerEvent) => open(at(e));
-    const leave = (e: PointerEvent) => close(at(e));
-    const focus = () => btn.matches(":focus-visible") && open("50% 50%");
-    const blur = () => close("50% 50%");
-    btn.addEventListener("pointerenter", enter);
-    btn.addEventListener("pointerleave", leave);
-    btn.addEventListener("focus", focus);
-    btn.addEventListener("blur", blur);
-    off.push(() => {
-      btn.removeEventListener("pointerenter", enter);
-      btn.removeEventListener("pointerleave", leave);
-      btn.removeEventListener("focus", focus);
-      btn.removeEventListener("blur", blur);
-    });
-  });
-  return () => {
-    for (const cleanup of off) cleanup();
-  };
-}
-
 /** Bento cards lean toward the pointer, with a glare that follows it. */
 function cardTilt() {
   const off: (() => void)[] = [];
@@ -557,12 +503,10 @@ export function Motion() {
       "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
       () => {
         const labels = heroLabelHover();
-        const a = buttonFill();
-        const b = cardTilt();
+        const tilt = cardTilt();
         return () => {
           labels();
-          a();
-          b();
+          tilt();
         };
       },
     );
