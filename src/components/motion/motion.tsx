@@ -1,5 +1,6 @@
 "use client";
 
+import { MOBILE_LAYOUT_QUERY } from "@/common/site";
 import { playHeroIntro } from "@/components/motion/hero-intro";
 import { glEligible } from "@/components/motion/phone-signal";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
@@ -165,6 +166,7 @@ function cardLoops() {
 }
 
 function heroScroll() {
+  const mobile = window.matchMedia(MOBILE_LAYOUT_QUERY);
   gsap
     .timeline({
       scrollTrigger: {
@@ -172,10 +174,19 @@ function heroScroll() {
         start: "top top",
         end: "bottom top",
         scrub: true,
+        invalidateOnRefresh: true,
       },
     })
-    .to(".hero-word--a", { xPercent: 30, ease: "power2.out" }, 0)
-    .to(".hero-word--b", { xPercent: -18, ease: "power2.out" }, 0)
+    .to(
+      ".hero-word--a",
+      { xPercent: () => (mobile.matches ? 0 : 30), ease: "power2.out" },
+      0,
+    )
+    .to(
+      ".hero-word--b",
+      { xPercent: () => (mobile.matches ? 0 : -18), ease: "power2.out" },
+      0,
+    )
     .to(".hero-dome", { scale: 1.2, yPercent: 8, ease: "none" }, 0)
     .to(".hero-foot", { y: -60, ease: "none" }, 0);
 }

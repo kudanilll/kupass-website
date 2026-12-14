@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("fills the centered hero words once before revealing the phone and actions", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, "The hero headline is static on mobile.");
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
@@ -124,12 +126,21 @@ test("keeps the one-screen hero and its labels opaque while scrolling", async ({
 
   const hero = page.locator(".hero");
   const version = hero.locator(".hero-meta [data-hero-scramble]");
-  await expect(version).toHaveText("v3.1.0");
-  await expect(version).toBeVisible();
-  await expect(hero.getByRole("link", { name: "GPL-3.0" })).toHaveAttribute(
-    "href",
-    "https://github.com/nielcode-oss/kupass/blob/master/LICENSE",
-  );
+  if (isMobile) {
+    await expect(version).toBeHidden();
+    await expect(hero.locator(".hero-license")).toBeHidden();
+    await expect(hero.locator(".hero-tagline")).toBeHidden();
+    await expect(
+      hero.getByRole("link", { name: "Download Kupass" }),
+    ).toBeVisible();
+  } else {
+    await expect(version).toHaveText("v3.1.0");
+    await expect(version).toBeVisible();
+    await expect(hero.getByRole("link", { name: "GPL-3.0" })).toHaveAttribute(
+      "href",
+      "https://github.com/nielcode-oss/kupass/blob/master/LICENSE",
+    );
+  }
   expect(await hero.evaluate((el) => el.clientHeight)).toBe(
     await page.evaluate(() => innerHeight),
   );
@@ -150,12 +161,50 @@ test("keeps the one-screen hero and its labels opaque while scrolling", async ({
     .evaluateAll((words) =>
       words.map((word) => new DOMMatrix(getComputedStyle(word).transform).m41),
     );
-  expect(stayShift).toBeGreaterThan(18);
-  expect(secureShift).toBeLessThan(-20);
+  if (isMobile) {
+    expect([stayShift, secureShift]).toEqual([0, 0]);
+  } else {
+    expect(stayShift).toBeGreaterThan(18);
+    expect(secureShift).toBeLessThan(-20);
+  }
+});
+
+test("opens and closes the mobile menu and follows section links", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "The expanding menu is part of the mobile layout.");
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-hero-intro",
+    /.+/,
+  );
+  const toggle = page.locator(".mobile-menu__toggle");
+  const menu = page.locator("#mobile-nav");
+  await expect(toggle).toHaveAccessibleName("Menu");
+  await expect(menu).toHaveAttribute("inert", "");
+
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName("Close");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(menu.getByRole("link", { name: "Get the app" })).toHaveAttribute(
+    "href",
+    "#download",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await menu.getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/#privacy$/);
+  await expect(page.locator("#privacy")).toBeFocused();
+  await expect(menu).toHaveAttribute("inert", "");
 });
 
 test("keeps the download, theme and FAQ usable with reduced motion", async ({
   page,
+  isMobile,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -164,9 +213,9 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
     /.+/,
   );
   await expect(page.locator("[data-hero-shot]")).toBeVisible();
-  await expect(
-    page.getByText("your vault never leaves your phone", { exact: true }),
-  ).toBeVisible();
+  const tagline = page.locator(".hero-tagline");
+  if (isMobile) await expect(tagline).toBeHidden();
+  else await expect(tagline).toBeVisible();
   const brand = page.locator(".site-header .brand");
   await expect(brand).toHaveCSS("font-weight", "600");
   await expect(brand.locator(".mark rect")).toHaveCount(0);

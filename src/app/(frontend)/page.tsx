@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { siteUrl } from "@/common/site";
+import { MobileMenu } from "@/components/layout/mobile-menu";
 import { ButtonMotion } from "@/components/motion/button-motion";
 import { Motion } from "@/components/motion/motion";
 import { PhoneStage } from "@/components/motion/phone-stage";
@@ -12,7 +13,13 @@ import {
   PhoneSlot,
   RollIcon,
 } from "@/components/ui/site-ui";
-import { campaign, cipherRows, project, release } from "@/data/site";
+import {
+  campaign,
+  cipherRows,
+  navigation,
+  project,
+  release,
+} from "@/data/site";
 
 const security = `${project}/blob/master/SECURITY.md`;
 
@@ -104,15 +111,11 @@ export default function Home() {
           <span>{campaign.wordmark}</span>
         </a>
         <nav className="nav pill" aria-label="Sections" data-intro>
-          <a href="#features" data-nav>
-            Features
-          </a>
-          <a href="#privacy" data-nav>
-            Privacy
-          </a>
-          <a href="#faq" data-nav>
-            FAQ
-          </a>
+          {navigation.sections.map(({ href, label }) => (
+            <a key={href} href={href} data-nav>
+              {label}
+            </a>
+          ))}
         </nav>
         <span className="header-cta" data-intro>
           <FillButton
@@ -121,9 +124,10 @@ export default function Home() {
             tone="deep"
             className="btn--small"
           >
-            Get the app
+            {navigation.download}
           </FillButton>
         </span>
+        <MobileMenu copy={navigation} />
       </header>
 
       <main id="main" tabIndex={-1}>
