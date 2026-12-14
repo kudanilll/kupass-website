@@ -228,11 +228,36 @@ function heroScroll() {
         scrub: true,
       },
     })
-    .to(".hero-word--a", { xPercent: -14, ease: "none" }, 0)
-    .to(".hero-word--b", { xPercent: 10, ease: "none" }, 0)
-    .to(".hero-words", { autoAlpha: 0.2, ease: "none" }, 0)
+    .to(".hero-word--a", { xPercent: 14, ease: "none" }, 0)
+    .to(".hero-word--b", { xPercent: -10, ease: "none" }, 0)
     .to(".hero-dome", { scale: 1.2, yPercent: 8, ease: "none" }, 0)
-    .to(".hero-foot", { y: -60, autoAlpha: 0, ease: "none" }, 0);
+    .to(".hero-foot", { y: -60, ease: "none" }, 0);
+}
+
+function heroLabelHover() {
+  const cleanup = all<HTMLElement>("[data-hero-scramble]").map((text) => {
+    const label = text.parentElement;
+    const original = text.textContent ?? "";
+    const tween = gsap.to(text, {
+      paused: true,
+      duration: 0.55,
+      ease: "none",
+      scrambleText: {
+        text: original,
+        chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        speed: 0.5,
+      },
+    });
+    const play = () => tween.restart();
+    label?.addEventListener("pointerenter", play);
+    return () => {
+      label?.removeEventListener("pointerenter", play);
+      text.textContent = original;
+    };
+  });
+  return () => {
+    for (const restore of cleanup) restore();
+  };
 }
 
 function scrollScenes() {
@@ -517,9 +542,11 @@ export function Motion() {
     mm.add(
       "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
       () => {
+        const labels = heroLabelHover();
         const a = buttonFill();
         const b = cardTilt();
         return () => {
+          labels();
           a();
           b();
         };

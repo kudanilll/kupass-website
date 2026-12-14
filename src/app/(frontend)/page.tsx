@@ -146,8 +146,8 @@ export default function Home() {
                 <div>
                   <dt>The whole app, ready to install</dt>
                   <dd>
-                    <span data-count="3.7" data-decimals="1">
-                      3.7
+                    <span data-count={release.sizeMb} data-decimals="1">
+                      {release.sizeMb}
                     </span>
                     <small>MB</small>
                   </dd>
@@ -176,7 +176,7 @@ export default function Home() {
               Serious lock.
             </h2>
             <p data-reveal>
-              Everything here ships in the {release.size} beta for Android 8.1
+              Everything here ships in the {release.size} app for Android 8.1
               and newer.
             </p>
           </div>

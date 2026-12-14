@@ -126,11 +126,13 @@ export function FillButton({
 export function PhoneSlot({
   name,
   tilt = 0,
+  alt = "",
   priority = false,
   className = "",
 }: {
   name: "hero" | "idea" | "dock" | "privacy" | "download";
   tilt?: number;
+  alt?: string;
   priority?: boolean;
   className?: string;
 }) {
@@ -143,11 +145,7 @@ export function PhoneSlot({
       <div className="phone">
         <Image
           src="/kupass-screen.webp"
-          alt={
-            priority
-              ? "Kupass on Android: the vault list with Facebook, Google, Instagram and Netflix sign-ins"
-              : ""
-          }
+          alt={alt}
           width={640}
           height={1428}
           unoptimized

@@ -112,6 +112,48 @@ test("keeps the screenshot when the 3D phone misses the intro deadline", async (
   await expect(page.locator(".phone-stage canvas")).toHaveCount(0);
 });
 
+test("keeps the one-screen hero and its labels opaque while scrolling", async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(
+    isMobile ? { width: 360, height: 600 } : { width: 1024, height: 550 },
+  );
+  await page.addInitScript(() => sessionStorage.setItem("kp-intro", "1"));
+  await page.goto("/");
+
+  const hero = page.locator(".hero");
+  const version = hero.locator(".hero-meta [data-hero-scramble]");
+  await expect(version).toHaveText("v3.1.0");
+  await expect(version).toBeVisible();
+  await expect(hero.getByRole("link", { name: "GPL-3.0" })).toHaveAttribute(
+    "href",
+    "https://github.com/nielcode-oss/kupass/blob/master/LICENSE",
+  );
+  expect(await hero.evaluate((el) => el.clientHeight)).toBe(
+    await page.evaluate(() => innerHeight),
+  );
+
+  await page.evaluate(() => window.scrollTo(0, innerHeight / 2));
+  const controls = hero.locator(".hero-foot");
+  await expect
+    .poll(() =>
+      controls.evaluate(
+        (el) => new DOMMatrix(getComputedStyle(el).transform).m42,
+      ),
+    )
+    .toBeLessThan(-10);
+  await expect(controls).toHaveCSS("opacity", "1");
+  await expect(hero.locator(".hero-words")).toHaveCSS("opacity", "1");
+  const [stayShift, secureShift] = await hero
+    .locator(".hero-word")
+    .evaluateAll((words) =>
+      words.map((word) => new DOMMatrix(getComputedStyle(word).transform).m41),
+    );
+  expect(stayShift).toBeGreaterThan(0);
+  expect(secureShift).toBeLessThan(0);
+});
+
 test("keeps the download, theme and FAQ usable with reduced motion", async ({
   page,
 }) => {
@@ -133,7 +175,7 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
     page.getByRole("link", { name: "Download APK" }),
   ).toHaveAttribute(
     "href",
-    /^https:\/\/github\.com\/kudanilll\/kupass\/releases\/download\/.+\.apk$/,
+    "https://github.com/nielcode-oss/kupass/releases/download/v3.1.0/kupass-v3.1.0.apk",
   );
 
   const theme = page.getByRole("button", { name: "Preview the dark theme" });

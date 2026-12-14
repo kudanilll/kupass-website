@@ -1,4 +1,4 @@
-export const project = "https://github.com/kudanilll/kupass";
+export const project = "https://github.com/nielcode-oss/kupass";
 
 const taglineLines = ["your vault never", "leaves your phone"] as const;
 
@@ -11,8 +11,8 @@ export const campaign = {
   taglineLines,
   summary: "An offline, open-source password manager for Android.",
   download: "Download Kupass",
-  android: "Android 8.1+",
-  scroll: "Scroll",
+  phoneAlt: "The Kupass Android vault in light mode, showing saved accounts",
+  license: { label: "GPL-3.0", url: `${project}/blob/master/LICENSE` },
 };
 
 // The encryption card illustrates a local vault entry with a masked password.
@@ -23,13 +23,15 @@ export const cipherRows = [
   { label: "Note", plain: "Sample entry", cipher: "R1cX9oPq+JdL3sT0" },
 ];
 
-const version = "v3.1.0-beta.2";
+const version = "v3.1.0";
 const apkName = `kupass-${version}.apk`;
+const sizeMb = "4.0";
 
 export const release = {
   version,
   apkName,
-  size: "3.7 MB",
+  sizeMb,
+  size: `${sizeMb} MB`,
   notes: `${project}/releases/tag/${version}`,
   all: `${project}/releases`,
   apk: `${project}/releases/download/${version}/${apkName}`,

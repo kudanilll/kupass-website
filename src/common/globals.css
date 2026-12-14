@@ -390,8 +390,6 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   --mid: 44svh;
   --hero-phone-height: min(60svh, 620px, 44vw);
   position: relative;
-  height: 100svh;
-  min-height: 620px;
   overflow: clip;
 }
 .hero-dome {
@@ -494,9 +492,12 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   gap: 16px;
 }
 .hero-meta,
-.hero-scroll {
+.hero-license {
   font: 400 16px / 1.2 var(--font-label);
   letter-spacing: 0;
+}
+.hero-meta {
+  justify-self: start;
 }
 .hero-cta {
   display: grid;
@@ -516,25 +517,8 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   letter-spacing: -0.03em;
   line-height: 1.18;
 }
-.hero-scroll {
+.hero-license {
   justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-}
-.hero-scroll svg {
-  animation: nudge 2s var(--ease) infinite;
-}
-@keyframes nudge {
-  0%,
-  60%,
-  100% {
-    translate: 0 0;
-  }
-  30% {
-    translate: 0 5px;
-  }
 }
 
 /* ---------- Idea ---------- */
@@ -1647,19 +1631,34 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
   .phone-slot--download {
     display: none;
   }
+  .ledger-leaves {
+    margin-top: 48px;
+  }
+  .download-panel {
+    min-height: 0;
+  }
+  .faq h2 {
+    position: static;
+  }
+  .privacy {
+    padding-bottom: 72px;
+  }
+  .idea {
+    padding-bottom: 32px;
+  }
+}
+
+@media (max-width: 899px) and (orientation: portrait),
+  (max-width: 899px) and (min-height: 540px) {
   /* Stacked: "Stay" above the phone, "secure" below it, CTA at the foot. */
   .hero {
     --top: 88px;
-    --foot: 202px;
+    --foot: 220px;
     --word: min(25vw, 14svh);
     --phone-top: calc(var(--top) + var(--word) * 1.05 + 6px);
-    --hero-phone-height: calc(
-      max(620px, 100svh) -
-      var(--top) -
-      var(--foot) -
-      var(--word) *
-      2.1 -
-      12px
+    --hero-phone-height: max(
+      0px,
+      calc(100svh - var(--top) - var(--foot) - var(--word) * 2.1 - 12px)
     );
   }
   .hero-title {
@@ -1682,27 +1681,18 @@ html.gl-on:is(:not([data-hero-intro]), [data-hero-intro="phone"]) .phone-stage {
     width: min(126vw, 39rem, calc(var(--hero-phone-height) * 1.76));
   }
   .hero-foot {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 12px;
   }
-  .hero-meta,
-  .hero-scroll {
-    display: none;
+  .hero-cta {
+    grid-area: 1 / 1 / 2 / -1;
   }
-  .ledger-leaves {
-    margin-top: 48px;
-  }
-  .download-panel {
-    min-height: 0;
-  }
-  .faq h2 {
-    position: static;
-  }
-  .privacy {
-    padding-bottom: 72px;
-  }
-  .idea {
-    padding-bottom: 32px;
+}
+
+@media (orientation: landscape) and (max-height: 539px) {
+  .hero {
+    --mid: 36svh;
+    --hero-phone-height: min(46svh, 44vw);
   }
 }
 
