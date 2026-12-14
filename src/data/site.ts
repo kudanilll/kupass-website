@@ -1,5 +1,10 @@
 export const project = "https://github.com/nielcode-oss/kupass";
 
+export const support = {
+  label: "Support us",
+  href: "https://ko-fi.com/nielcodeoss",
+};
+
 export const navigation = {
   open: "Menu",
   close: "Close",

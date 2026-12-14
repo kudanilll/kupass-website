@@ -19,6 +19,7 @@ import {
   navigation,
   project,
   release,
+  support,
 } from "@/data/site";
 
 const security = `${project}/blob/master/SECURITY.md`;
@@ -505,7 +506,7 @@ export default function Home() {
               Report a vulnerability
             </a>
             <a href={`${project}/blob/master/LICENSE`}>License</a>
-            <a href="https://www.buymeacoffee.com/kudanil">Buy me a coffee</a>
+            <a href={support.href}>{support.label}</a>
           </nav>
         </div>
         <div className="shell footer-bottom">
