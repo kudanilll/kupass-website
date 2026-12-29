@@ -39,9 +39,12 @@ export const cipherRows = [
   { label: "Note", plain: "Sample entry", cipher: "R1cX9oPq+JdL3sT0" },
 ];
 
-const version = "v3.1.0";
+export const importDescription =
+  "Import logins from Google Password Manager CSVs or Proton Pass CSV and ZIP exports, including passphrase-protected ZIPs.";
+
+const version = "v3.1.1";
 const apkName = `kupass-${version}.apk`;
-const sizeMb = "4.0";
+const sizeMb = "4.2";
 
 export const release = {
   version,

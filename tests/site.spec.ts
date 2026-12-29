@@ -134,7 +134,7 @@ test("keeps the one-screen hero and its labels opaque while scrolling", async ({
       hero.getByRole("link", { name: "Download Kupass" }),
     ).toBeVisible();
   } else {
-    await expect(version).toHaveText("v3.1.0");
+    await expect(version).toHaveText("v3.1.1");
     await expect(version).toBeVisible();
     await expect(hero.getByRole("link", { name: "GPL-3.0" })).toHaveAttribute(
       "href",
@@ -219,12 +219,26 @@ test("keeps the download, theme and FAQ usable with reduced motion", async ({
   const brand = page.locator(".site-header .brand");
   await expect(brand).toHaveCSS("font-weight", "600");
   await expect(brand.locator(".mark rect")).toHaveCount(0);
+  const apkUrl =
+    "https://github.com/nielcode-oss/kupass/releases/download/v3.1.1/kupass-v3.1.1.apk";
+  await expect(
+    page.getByRole("link", { name: "Download Kupass" }),
+  ).toHaveAttribute("href", apkUrl);
   await expect(
     page.getByRole("link", { name: "Download APK" }),
+  ).toHaveAttribute("href", apkUrl);
+  await expect(
+    page.getByRole("link", { name: "SHA-256 file" }),
+  ).toHaveAttribute("href", `${apkUrl}.sha256`);
+  await expect(
+    page.getByRole("link", { name: "Release notes" }),
   ).toHaveAttribute(
     "href",
-    "https://github.com/nielcode-oss/kupass/releases/download/v3.1.0/kupass-v3.1.0.apk",
+    "https://github.com/nielcode-oss/kupass/releases/tag/v3.1.1",
   );
+  await expect(
+    page.getByText("sha256sum -c kupass-v3.1.1.apk.sha256"),
+  ).toBeVisible();
 
   const theme = page.getByRole("button", { name: "Preview the dark theme" });
   await theme.click();
