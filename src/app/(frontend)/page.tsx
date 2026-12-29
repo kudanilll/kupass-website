@@ -16,6 +16,7 @@ import {
 import {
   campaign,
   cipherRows,
+  importDescription,
   navigation,
   project,
   release,
@@ -289,10 +290,7 @@ export default function Home() {
                 </div>
                 <div className="card-copy">
                   <h3>Bring your logins.</h3>
-                  <p>
-                    Import a Google Password Manager CSV or an older Kupass
-                    backup.
-                  </p>
+                  <p>{importDescription}</p>
                 </div>
               </div>
             </article>
